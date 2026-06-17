@@ -1,0 +1,4014 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top Eleven | Galeria Superstar</title>
+<link rel="icon" type="image/png" href="https://www.topeleven.com/wpctopeleven/uploads/2017/05/top-eleven-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- SDK Supabase via CDN (sem instalação) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<!-- Twemoji: corrige bandeiras no Windows -->
+<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:       #0a0e1a;
+  --surface:  #111827;
+  --card:     #161d2e;
+  --border:   rgba(255,255,255,0.07);
+  --blue:     #3b82f6;
+  --blue2:    #1d4ed8;
+  --cyan:     #06b6d4;
+  --green:    #22c55e;
+  --gold:     #f59e0b;
+  --red:      #ef4444;
+  --text:     #f1f5f9;
+  --muted:    #64748b;
+  --sidebar:  220px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: none;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.topbar-resources {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.res-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.res-chip .plus {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+.btn-ghost {
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.1); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue), var(--blue2));
+  color: #fff;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* ── LAYOUT ── */
+.layout {
+  display: flex;
+  flex: 1;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sidebar-section {
+  padding: 6px 16px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.nav-item.active {
+  background: rgba(59,130,246,0.12);
+  color: var(--blue);
+  border-left-color: var(--blue);
+  font-weight: 600;
+}
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 8px 16px; }
+
+.sidebar-progress {
+  margin: 12px 16px 0;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.sp-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+.sp-nums { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.sp-nums span { font-size: 13px; font-weight: 500; color: var(--muted); }
+.progress-track {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  transition: width 0.8s ease;
+}
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 10%, rgba(59,130,246,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 20% 80%, rgba(6,182,212,0.06) 0%, transparent 60%),
+    var(--bg);
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.section-badge {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(59,130,246,0.15);
+  color: var(--blue);
+  border: 1px solid rgba(59,130,246,0.3);
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+#match-section summary::-webkit-details-marker { display: none; }
+#match-section[open] .match-chevron { transform: rotate(180deg); }
+.timer-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  background: rgba(245,158,11,0.1);
+  border: 1px solid rgba(245,158,11,0.25);
+  padding: 5px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+  min-width: 180px;
+}
+
+/* ── NATIONS GRID ── */
+.nations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+.nation-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.nation-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(59,130,246,0.07) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.nation-card:hover { border-color: rgba(59,130,246,0.4); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+.nation-card:hover::before { opacity: 1; }
+.nation-card.complete { border-color: rgba(34,197,94,0.75); box-shadow: 0 0 0 2px rgba(34,197,94,0.4); }
+.nation-card.complete::after {
+  content: '✓';
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 18px; height: 18px;
+  background: var(--green);
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.flag-circle {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  background: rgba(255,255,255,0.04);
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+}
+.gold-star {
+  position: absolute;
+  top: -2px; right: -2px;
+  font-size: 13px;
+}
+/* Tamanho dos emojis renderizados pelo Twemoji */
+img.emoji {
+  width: 36px !important;
+  height: 36px !important;
+  vertical-align: middle;
+  display: inline-block;
+}
+.flag-circle img.emoji { width: 42px !important; height: 42px !important; }
+.notif-btn-small img.emoji { width: 16px !important; height: 16px !important; }
+
+.nation-name {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.nation-prog {
+  width: 100%;
+}
+.nation-prog-nums {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.prog-cur { font-weight: 700; color: var(--cyan); }
+.prog-tot { color: var(--muted); }
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 20px;
+  width: fit-content;
+}
+.tab-btn {
+  padding: 7px 18px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 6px rgba(0,0,0,0.3); }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.sc1::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.sc2::before { background: linear-gradient(90deg, var(--gold), #f97316); }
+.sc3::before { background: linear-gradient(90deg, var(--green), #16a34a); }
+.sc4::before { background: linear-gradient(90deg, #a855f7, #7c3aed); }
+.stat-card-icon { font-size: 22px; margin-bottom: 8px; }
+.stat-card-num { font-size: 26px; font-weight: 900; letter-spacing: -1px; }
+.stat-card-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+/* ── TRADES ── */
+.trades-list { display: flex; flex-direction: column; gap: 8px; }
+.trade-row {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.trade-row:hover { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.04); }
+.tr-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.tr-info { flex: 1; min-width: 0; }
+.tr-user { font-size: 14px; font-weight: 700; }
+.tr-desc { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-arrow { color: var(--muted); font-size: 16px; }
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.badge-new { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+.badge-wait { background: rgba(245,158,11,0.15); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+
+/* ── PLAYER CARDS ── */
+.player-cards-row {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.player-card {
+  flex-shrink: 0;
+  width: 120px;
+  background: linear-gradient(160deg, #1e3a5f, #0f1f3d);
+  border: 1px solid rgba(59,130,246,0.25);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.player-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 28px rgba(0,0,0,0.5); }
+.pc-pos {
+  position: absolute;
+  top: 8px; right: 8px;
+  font-size: 9px;
+  font-weight: 800;
+  background: var(--blue);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+.pc-num {
+  position: absolute;
+  top: 8px; left: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.4);
+}
+.pc-qty {
+  position: absolute;
+  top: 8px; left: 8px;
+  font-size: 9px;
+  font-weight: 800;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.pc-img {
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 46px;
+  padding-bottom: 4px;
+  background: linear-gradient(180deg, rgba(59,130,246,0.1) 0%, rgba(0,0,0,0.2) 100%);
+}
+.pc-bottom {
+  padding: 8px 8px 10px;
+  background: rgba(0,0,0,0.3);
+  text-align: center;
+}
+.pc-flag { font-size: 14px; margin-bottom: 4px; }
+.pc-name { font-size: 11px; font-weight: 800; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.3px; }
+.pc-diamond {
+  width: 8px; height: 8px;
+  background: rgba(255,255,255,0.3);
+  transform: rotate(45deg);
+  margin: 6px auto 0;
+}
+
+/* ── NATION DETAIL ── */
+.nation-detail-header { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
+.nd-top-row { display:flex; align-items:center; gap:12px; flex-wrap:nowrap; }
+.nd-back { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 14px; color:var(--muted); cursor:pointer; font-size:13px; font-weight:600; transition:all 0.2s; flex-shrink:0; white-space:nowrap; }
+.nd-back:hover { color:var(--text); border-color:rgba(255,255,255,0.2); }
+.nd-flag { font-size:48px; flex-shrink:0; line-height:1; }
+.nd-info { }
+.nd-name { font-size:22px; font-weight:900; flex-shrink:1; min-width:0; }
+.nd-prog { font-size:13px; color:var(--muted); }
+/* ── TOGGLE SWITCH ── */
+.toggle-switch { position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
+.toggle-switch input { opacity:0; width:0; height:0; }
+.toggle-slider { position:absolute; cursor:pointer; inset:0; background:rgba(255,255,255,0.12); border-radius:26px; transition:.25s; }
+.toggle-slider:before { content:''; position:absolute; width:20px; height:20px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.25s; }
+.toggle-switch input:checked + .toggle-slider { background:var(--green); }
+.toggle-switch input:checked + .toggle-slider:before { transform:translateX(20px); }
+@media (max-width:600px) {
+  .nd-flag { font-size:30px; }
+  .nd-name { font-size:17px; }
+}
+.stickers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:12px; }
+/* Sticker card — game style */
+.sc-card {
+  background: linear-gradient(175deg, #1a2a4a 0%, #0d1628 60%, #0a1020 100%);
+  border: 1px solid rgba(59,130,246,0.25);
+  border-top: 3px solid #c0392b;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 0.18s, box-shadow 0.18s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  user-select: none;
+}
+.sc-card:hover { transform:translateY(-4px); box-shadow:0 10px 28px rgba(0,0,0,0.55); }
+.sc-card.owned { border-top-color:#16a34a; box-shadow:0 0 0 1px rgba(34,197,94,0.3); }
+.sc-card.missing { opacity:1; }
+.sc-card.missing .sc-bignum-wrap,
+.sc-card.missing .sc-pos-badge,
+.sc-card.missing .sc-name,
+.sc-card.missing .sc-diamonds { opacity:0.45; }
+/* Top row: checkbox only */
+.sc-top-row { display:flex; justify-content:flex-end; padding:5px 6px 0; min-height:20px; }
+.sc-check-box { width:16px; height:16px; border-radius:4px; border:1.5px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.06); appearance:none; -webkit-appearance:none; cursor:pointer; flex-shrink:0; transition:all 0.15s; position:relative; }
+.sc-check-box:checked { background:var(--green); border-color:var(--green); }
+.sc-check-box:checked::after { content:'✓'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:10px; font-weight:900; color:#000; line-height:1; }
+.sc-check-box:not(:checked):hover { border-color:rgba(255,255,255,0.7); }
+/* Big number box */
+.sc-bignum-wrap { flex:1; display:flex; align-items:center; justify-content:center; padding:8px 10px; }
+.sc-bignum-box { border:2px solid rgba(59,130,246,0.45); border-radius:6px; padding:6px 14px; display:flex; align-items:center; justify-content:center; background:rgba(30,58,100,0.4); min-width:44px; }
+.sc-bignum { font-size:20px; font-weight:900; color:#e8f0ff; letter-spacing:-1px; line-height:1; font-family: 'Segoe UI', sans-serif; }
+.sc-card.owned .sc-bignum-box { border-color:rgba(34,197,94,0.55); }
+.sc-card.owned .sc-bignum { color:#86efac; }
+/* Position badge */
+.sc-pos-badge { text-align:center; padding:0 8px 3px; }
+.sc-pos { font-size:8px; font-weight:900; color:#fff; padding:1px 6px; border-radius:3px; display:inline-block; letter-spacing:0.5px; }
+/* Name */
+.sc-name { font-size:10px; font-weight:700; text-transform:uppercase; line-height:1.25; text-align:center; padding:3px 6px 2px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sc-pos-inline { display:none; color:#94a3b8; }
+/* Diamonds */
+.sc-diamonds { display:flex; justify-content:center; gap:1px; padding:2px 6px 5px; }
+.sc-diamonds span { font-size:9px; line-height:1; }
+/* Controls */
+.sc-controls { padding:3px 6px 6px; background:rgba(0,0,0,0.3); display:flex; flex-direction:column; gap:4px; }
+.sc-qty-row { display:flex; align-items:center; gap:3px; }
+.sc-qty-btn { width:20px; height:20px; border:1px solid var(--border); border-radius:4px; background:rgba(255,255,255,0.06); color:var(--text); font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1; transition:background 0.15s; flex-shrink:0; }
+.sc-qty-btn:hover:not(:disabled) { background:rgba(255,255,255,0.14); }
+.sc-qty-btn:disabled { opacity:0.25; cursor:default; }
+.sc-qty-val { flex:1; text-align:center; font-size:11px; font-weight:800; color:var(--text); }
+.sc-qty-row.disabled { opacity:0.3; pointer-events:none; }
+.sc-pedir-row { display:flex; align-items:center; gap:5px; font-size:11px; color:#fff; padding:1px 0; }
+.sc-pedir-row label { cursor:pointer; display:flex; align-items:center; gap:4px; }
+.sc-pedir-check { width:13px; height:13px; border-radius:3px; border:1.5px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.06); appearance:none; -webkit-appearance:none; cursor:pointer; flex-shrink:0; transition:all 0.15s; position:relative; }
+.sc-pedir-check:checked { background:#f59e0b; border-color:#f59e0b; }
+.sc-pedir-check:checked::after { content:'✓'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:8px; font-weight:900; color:#000; line-height:1; }
+
+/* ── AUTH PANEL ── */
+.auth-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  max-width: 380px;
+}
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 22px;
+}
+.auth-tab {
+  flex: 1;
+  padding: 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--muted);
+  transition: all 0.15s;
+  text-align: center;
+}
+.auth-tab.active { background: linear-gradient(135deg, var(--blue), var(--blue2)); color: #fff; }
+.form-field { margin-bottom: 14px; }
+.form-field label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.form-field input, .form-field select {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-field input::placeholder { color: var(--muted); }
+.form-field input:focus, .form-field select:focus { border-color: var(--blue); }
+.form-field select option { background: var(--surface); }
+.btn-full {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  margin-top: 6px;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+}
+.btn-blue { background: linear-gradient(135deg, var(--blue), var(--blue2)); color: #fff; }
+.btn-blue:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-outline { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); margin-top: 10px; }
+.btn-outline:hover { background: rgba(255,255,255,0.1); }
+.auth-or { text-align: center; color: var(--muted); font-size: 12px; margin: 12px 0; position: relative; }
+.auth-or::before, .auth-or::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--border); }
+.auth-or::before { left: 0; }
+.auth-or::after { right: 0; }
+
+/* ── MODAL ── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: 90%;
+  max-width: 420px;
+  overflow: hidden;
+  animation: popIn 0.2s ease-out;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.7);
+}
+@keyframes popIn { from { transform: scale(0.9); opacity:0; } to { transform: scale(1); opacity:1; } }
+.modal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-topbar h3 { font-size: 16px; font-weight: 800; }
+.modal-close-btn { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 8px; width: 30px; height: 30px; color: var(--muted); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.modal-close-btn:hover { color: var(--text); }
+.modal-body { padding: 22px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  z-index: 200;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── NOTIFICATIONS ── */
+.notif-bell {
+  position: relative;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, opacity 0.2s;
+  color: rgba(255,255,255,0.3);
+  opacity: 0.5;
+}
+.notif-bell.has-notif {
+  color: #f59e0b;
+  opacity: 1;
+  border-color: rgba(245,158,11,0.4);
+}
+.notif-bell:hover { background: rgba(255,255,255,0.12); }
+.notif-badge {
+  position: absolute;
+  top: -5px; right: -5px;
+  background: var(--red);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1;
+  pointer-events: none;
+}
+.notif-nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  position: relative;
+}
+.notif-item:hover { background: rgba(255,255,255,0.11); border-color: rgba(59,130,246,0.35); }
+.notif-item.unread { border-left: 3px solid var(--blue); background: rgba(59,130,246,0.08); }
+.notif-item.unread .notif-dot {
+  width: 8px; height: 8px;
+  background: var(--blue);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.notif-dot { width: 8px; height: 8px; flex-shrink: 0; margin-top: 5px; }
+.notif-body { flex: 1; min-width: 0; }
+.notif-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.notif-title-icon img, .notif-extras-icon img { width: 13px !important; height: 13px !important; vertical-align: middle; }
+.nef-flag img { width: 13px !important; height: 13px !important; vertical-align: middle; }
+#notifications-sent-list img.emoji { width: 20px !important; height: 20px !important; vertical-align: middle; }
+.notif-msg { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.notif-time { font-size: 10px; color: var(--muted); margin-top: 5px; }
+.notif-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.notif-btn-accept {
+  background: rgba(34,197,94,0.15); color: #4ade80;
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 6px; padding: 4px 10px;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+  transition: background 0.15s;
+}
+.notif-btn-accept:hover { background: rgba(34,197,94,0.25); }
+.notif-btn-decline {
+  background: rgba(239,68,68,0.1); color: #f87171;
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 6px; padding: 4px 10px;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+  transition: background 0.15s;
+}
+.notif-btn-decline:hover { background: rgba(239,68,68,0.2); }
+
+/* ── CHAT ── */
+.chat-conv-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 12px; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.chat-conv-item:hover { background: rgba(255,255,255,0.06); border-color: rgba(59,130,246,0.3); }
+.chat-conv-item.active { border-color: var(--blue); background: rgba(59,130,246,0.08); }
+.chat-conv-item.unread { border-left: 3px solid var(--blue); }
+.chat-conv-avatar { width:36px;height:36px;border-radius:50%;background:rgba(59,130,246,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0 }
+.chat-conv-name { font-size:13px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.chat-conv-preview { font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.chat-msg { max-width:72%; display:flex; flex-direction:column; }
+.chat-msg.mine { align-self:flex-end; align-items:flex-end; }
+.chat-msg.theirs { align-self:flex-start; align-items:flex-start; }
+.chat-bubble { padding:8px 12px; border-radius:14px; font-size:13px; line-height:1.5; word-break:break-word; }
+.chat-msg.mine .chat-bubble { background:var(--blue); color:#fff; border-bottom-right-radius:4px; }
+.chat-msg.theirs .chat-bubble { background:rgba(255,255,255,0.08); color:var(--text); border-bottom-left-radius:4px; }
+.chat-msg-time { font-size:10px; color:var(--muted); margin-top:2px; }
+.chat-new-btn { width:100%;padding:9px;background:rgba(59,130,246,0.12);border:1px dashed rgba(59,130,246,0.35);border-radius:12px;color:#60a5fa;font-size:12px;font-weight:700;cursor:pointer;transition:background 0.15s }
+.chat-new-btn:hover { background:rgba(59,130,246,0.22) }
+@media (max-width:768px) {
+  #chat-layout { flex-direction:column; height:auto }
+  #chat-conversations { width:100%; max-height:none }
+  #chat-window { min-height:calc(100vh - 200px) }
+  #chat-conversations-panel { width:100% }
+  #chat-window-panel { display:none; width:100% }
+  #chat-window-panel.active { display:flex; flex-direction:column }
+  #chat-conversations-panel.hidden { display:none }
+}
+@media (min-width:769px) {
+  #chat-conversations-panel.hidden { display:none }
+  #chat-window-panel { flex:1; display:flex; flex-direction:column }
+}
+
+/* ── VIEW TOGGLE ── */
+#view-gallery { display: block; }
+#view-trades   { display: none; }
+#view-account  { display: none; }
+#view-admin    { display: none; }
+#view-nation   { display: none; }
+#nav-admin     { display: none; }
+/* Layout escondido por defeito — JS mostra após login */
+#main-layout   { display: none; }
+
+/* ── WELCOME SCREEN ── */
+#welcome-screen {
+  display: none;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 20%, rgba(59,130,246,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(6,182,212,0.08) 0%, transparent 60%),
+    var(--bg);
+}
+.welcome-box {
+  text-align: center;
+  max-width: 520px;
+  width: 100%;
+}
+.welcome-icon {
+  width: 80px; height: 80px;
+  background: none;
+  border-radius: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+  margin: 0 auto 24px;
+  box-shadow: none;
+}
+.welcome-title {
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #f1f5f9, var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.welcome-sub {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 36px;
+}
+.welcome-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+.welcome-btn-primary {
+  padding: 14px 36px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  background: linear-gradient(135deg, var(--blue), var(--blue2));
+  color: #fff;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+}
+.welcome-btn-primary:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(59,130,246,0.4); }
+.welcome-btn-ghost {
+  padding: 14px 36px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: all 0.15s;
+}
+.welcome-btn-ghost:hover { background: rgba(255,255,255,0.1); }
+.welcome-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.welcome-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.welcome-stat-num { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+.welcome-stat-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+/* ── MOBILE BOTTOM NAV ── */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  z-index: 60;
+  padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+}
+.mobile-nav-items {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.mobile-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 0;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  transition: color 0.15s;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-nav-item .mn-icon { font-size: 20px; line-height: 1; }
+.mobile-nav-item.active { color: var(--blue); }
+.mobile-nav-item.active .mn-icon { filter: drop-shadow(0 0 4px rgba(59,130,246,0.6)); }
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .stats-row { grid-template-columns: repeat(2,1fr); gap: 8px; margin-bottom: 18px; }
+  .topbar-resources { display: none; }
+  .nations-grid { grid-template-columns: repeat(3,1fr); }
+  .mobile-nav { display: block; }
+  .main { padding: 20px 16px 80px; }
+  .auth-panel { max-width: 100%; }
+  .stat-card { padding: 10px 12px; }
+  .match-filters-row { flex-direction: row; }
+  .sc-pos-badge { display: none; }
+  .sc-pos-inline { display: inline; }
+  .sc-qty-btn { width: 32px; height: 32px; font-size: 18px; border-radius: 6px; }
+  .sc-qty-val { font-size: 13px; }
+  .stat-card-icon { font-size: 16px; margin-bottom: 0; display: inline; }
+  .stat-card-num { font-size: 18px; display: inline; margin-left: 5px; }
+  .stat-card-label { display: block; font-size: 10px; margin-top: 3px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon"><img src="https://www.topeleven.com/wpctopeleven/uploads/2017/05/top-eleven-logo.png" style="width:52px;height:52px;object-fit:contain"></div>
+    <div style="line-height:1.1"><div style="font-size:16px;font-weight:900;letter-spacing:-0.5px">Top Eleven</div><div style="font-size:9px;font-weight:800;letter-spacing:2px;color:var(--cyan);text-transform:uppercase">Galeria Superstar</div></div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="notif-bell" id="notif-bell" onclick="switchView('notifications')" style="display:none" title="Notificações">
+      🔔
+      <span class="notif-badge" id="notif-badge" style="display:none">0</span>
+    </button>
+    <div class="topbar-actions" id="topbar-actions"></div>
+    <button id="topbar-mobile-logout" onclick="doLogout()" style="display:none;background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;padding:6px 16px 6px 8px;border-radius:8px" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--muted)'">Sair</button>
+  </div>
+</header>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome-screen">
+  <div class="welcome-box">
+    <div class="welcome-icon"><img src="https://www.topeleven.com/wpctopeleven/uploads/2017/05/top-eleven-logo.png" style="width:100px;height:100px;object-fit:contain"></div>
+    <div class="welcome-title">Top Eleven<br><span style="font-size:0.55em;letter-spacing:4px;color:var(--cyan)">GALERIA SUPERSTAR</span></div>
+    <p class="welcome-sub">A plataforma para gerir a tua coleção de cromos de futebol.<br>Regista-te, coleciona e troca cromos com outros adeptos.</p>
+    <div class="welcome-btns">
+      <button class="welcome-btn-primary" onclick="openModal('reg')">Criar Conta Grátis</button>
+      <button class="welcome-btn-ghost" onclick="openModal('log')">Já tenho conta</button>
+    </div>
+    <div class="welcome-stats">
+      <div class="welcome-stat">
+        <div class="welcome-stat-num" id="ws-nations">20</div>
+        <div class="welcome-stat-label">Seleções</div>
+      </div>
+      <div class="welcome-stat">
+        <div class="welcome-stat-num">640</div>
+        <div class="welcome-stat-label">Cromos</div>
+      </div>
+      <div class="welcome-stat">
+        <div class="welcome-stat-num">∞</div>
+        <div class="welcome-stat-label">Trocas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout" id="main-layout" style="display:none">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">Menu</div>
+    <div class="nav-item active" id="nav-gallery" onclick="switchView('gallery')">
+      <span class="nav-icon">🃏</span> Galeria
+    </div>
+    <div class="nav-item" id="nav-trades" onclick="switchView('trades')">
+      <span class="nav-icon">🔄</span> Trocas
+    </div>
+    <div class="nav-item" id="nav-notifications" onclick="switchView('notifications')" style="display:none">
+      <span class="nav-icon">🔔</span> Notificações
+      <span class="notif-nav-badge" id="notif-nav-badge" style="display:none"></span>
+    </div>
+    <div class="nav-item" id="nav-chat" onclick="switchView('chat')" style="display:none">
+      <span class="nav-icon">💬</span> Chat
+      <span class="notif-nav-badge" id="chat-nav-badge" style="display:none"></span>
+    </div>
+    <div class="nav-item" id="nav-account" onclick="switchView('account')">
+      <span class="nav-icon">🧑</span> A Minha Conta
+    </div>
+    <div class="nav-item" id="nav-admin" onclick="switchView('admin')">
+      <span class="nav-icon">⚙️</span> Admin
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-progress">
+      <div class="sp-label">Galeria Superestrelas</div>
+      <div class="sp-nums" id="sp-nums">— <span id="sp-total">/ —</span></div>
+      <div class="progress-track">
+        <div class="progress-fill" id="sp-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ════ VIEW: GALLERY ════ -->
+    <div id="view-gallery">
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat-card sc1">
+          <div class="stat-card-icon">👥</div>
+          <div class="stat-card-num" id="stat-users">—</div>
+          <div class="stat-card-label">Utilizadores</div>
+        </div>
+        <div class="stat-card sc2">
+          <div class="stat-card-icon">🔄</div>
+          <div class="stat-card-num" id="stat-repetidos">—</div>
+          <div class="stat-card-label">Repetidos</div>
+        </div>
+        <div class="stat-card sc3">
+          <div class="stat-card-icon">🃏</div>
+          <div class="stat-card-num" id="stat-collected">—</div>
+          <div class="stat-card-label">Cromos registados</div>
+        </div>
+        <div class="stat-card sc4">
+          <div class="stat-card-icon">🏆</div>
+          <div class="stat-card-num" id="stat-associations">—</div>
+          <div class="stat-card-label">Associações</div>
+        </div>
+      </div>
+
+      <!-- NATIONS -->
+      <div class="section-header">
+        <div>
+          <div class="section-title">Seleções Nacionais</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="timer-chip" id="trades-countdown">⏱ Termina em: ...</div>
+        </div>
+      </div>
+
+      <div class="nations-grid" id="nationsGrid"></div>
+    </div>
+
+    <!-- ════ VIEW: TRADES ════ -->
+    <div id="view-trades">
+      <div class="section-header" style="margin-bottom:16px">
+        <div class="section-title">Trocas</div>
+        <div id="weekly-trade-counter" class="timer-chip" style="display:none"></div>
+      </div>
+
+      <!-- Separadores principais -->
+      <div class="tabs" style="margin-bottom:20px">
+        <button class="tab-btn active" id="trades-main-tab-trocar" onclick="switchTradesMainTab('trocar')">🔁 Trocar</button>
+        <button class="tab-btn" id="trades-main-tab-consultar" onclick="switchTradesMainTab('consultar')">📋 Consultar Cromos</button>
+      </div>
+
+      <!-- ── SEPARADOR: TROCAR ── -->
+      <div id="trades-main-trocar">
+        <button class="btn btn-primary" style="width:100%;font-size:13px;padding:10px" onclick="runTradeMatch()">
+          Pesquisar Trocas Possíveis
+        </button>
+        <div style="display:flex;gap:6px;margin-top:10px">
+        <button id="mf-dir-quero" onclick="setMatchDirFilter('quero')" disabled style="flex:1;padding:7px 6px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;border:1px solid rgba(34,197,94,0.3);background:rgba(34,197,94,0.08);color:#4ade80;transition:all 0.15s;opacity:0.4">EU QUERO</button>
+          <button id="mf-dir-tenho" onclick="setMatchDirFilter('tenho')" disabled style="flex:1;padding:7px 6px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;border:1px solid rgba(96,165,250,0.3);background:rgba(96,165,250,0.08);color:#60a5fa;transition:all 0.15s;opacity:0.4">EU TENHO</button>
+        </div>
+        <div style="position:relative;margin-top:8px" id="mf-nation-dd-wrap">
+          <div id="mf-nation-dd-btn" onclick="mfNationDropdownToggle()"
+            style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 12px;font-size:12px;color:var(--text);cursor:pointer;user-select:none">
+            <span id="mf-nation-dd-label" style="display:flex;align-items:center;gap:8px"><span>🌍</span><span>Todos os países</span></span>
+            <span style="font-size:10px;color:var(--muted)">▼</span>
+          </div>
+          <div id="mf-nation-dd-menu"
+            style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#1e293b;border:1px solid rgba(255,255,255,0.15);border-radius:8px;z-index:100;max-height:200px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.5)">
+            <div onclick="mfNationDropdownSelect('all',this)" data-value="all"
+              style="display:flex;align-items:center;gap:8px;padding:5px 10px;cursor:pointer;font-size:12px;color:#f1f5f9"
+              onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseout="this.style.background='transparent'">
+              <span>🌍</span><span>Todos os países</span>
+            </div>
+          </div>
+        </div>
+        <div class="match-filters-row" style="overflow:hidden;margin-top:8px">
+          <input id="match-filter-user" type="text" placeholder="🔍 Filtrar por utilizador…"
+            oninput="applyMatchFilters()"
+            style="float:left;width:calc(50% - 4px);margin-right:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 12px;font-size:12px;color:var(--text);outline:none;font-family:inherit;box-sizing:border-box"
+            onfocus="this.style.borderColor='rgba(59,130,246,0.5)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+          <input id="match-filter-assoc" type="text" placeholder="🏷️ Filtrar por tag…"
+            oninput="applyMatchFilters()"
+            style="float:left;width:calc(50% - 4px);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 12px;font-size:12px;color:var(--text);outline:none;font-family:inherit;box-sizing:border-box"
+            onfocus="this.style.borderColor='rgba(59,130,246,0.5)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+        </div>
+        <div id="match-results" style="margin-top:12px"></div>
+      </div>
+
+      <!-- ── SEPARADOR: CONSULTAR CROMOS ── -->
+      <div id="trades-main-consultar" style="display:none">
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-todas" onclick="switchTradesTab('todas')">Todas</button>
+          <button class="tab-btn" id="tab-adar" onclick="switchTradesTab('adar')">A Dar</button>
+          <button class="tab-btn" id="tab-apedir" onclick="switchTradesTab('apedir')">A Pedir</button>
+        </div>
+        <div id="trades-todas"><div class="trades-list" id="trades-todas-list"></div></div>
+        <div id="trades-adar" style="display:none"><div class="trades-list" id="trades-adar-list"></div></div>
+        <div id="trades-apedir" style="display:none"><div class="trades-list" id="trades-apedir-list"></div></div>
+      </div>
+    </div>
+
+    <!-- ════ VIEW: NOTIFICATIONS ════ -->
+    <div id="view-notifications" style="display:none">
+      <div class="section-header" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+        <div class="section-title">🔔 Notificações</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <button id="btn-mark-all-read" class="btn" style="font-size:12px;padding:6px 14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--muted);border-radius:8px;cursor:pointer" onclick="markAllNotificationsRead()">Marcar todas como lidas</button>
+        </div>
+      </div>
+      <div class="tabs" style="margin-bottom:16px">
+        <button class="tab-btn active" id="notif-tab-received" onclick="switchNotifTab('received')">📥 Recebidas</button>
+        <button class="tab-btn" id="notif-tab-sent" onclick="switchNotifTab('sent')">📤 Enviadas</button>
+      </div>
+      <div id="notifications-list">
+        <div style="color:var(--muted);font-size:13px;padding:40px 0;text-align:center">A carregar notificações...</div>
+      </div>
+      <div id="notifications-sent-list" style="display:none">
+        <div style="color:var(--muted);font-size:13px;padding:40px 0;text-align:center">A carregar...</div>
+      </div>
+    </div>
+
+    <!-- ════ VIEW: CHAT ════ -->
+    <div id="view-chat" style="display:none">
+      <div class="section-header" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+        <div class="section-title">💬 Chat</div>
+        <button class="chat-new-btn" onclick="openNewChatModal()" style="width:auto;padding:6px 14px;font-size:12px">️ Nova conversa</button>
+      </div>
+      <div id="chat-layout" style="display:flex;gap:12px;height:calc(100vh - 200px);min-height:400px">
+        <!-- Lista de conversas -->
+        <div id="chat-conversations-panel" style="width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:0">
+          <div id="chat-conversations" style="display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1"></div>
+        </div>
+        <!-- Janela de mensagens -->
+        <div id="chat-window-panel" style="flex:1;display:none;flex-direction:column">
+          <div id="chat-window" style="flex:1;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+            <div id="chat-window-header" style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;color:#fff;display:none"></div>
+            <div id="chat-messages" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px">
+              <div style="color:var(--muted);font-size:13px;text-align:center;margin:auto">Seleciona uma conversa ou inicia uma nova.</div>
+            </div>
+            <div id="chat-input-row" style="display:none;padding:10px;border-top:1px solid var(--border);gap:8px;align-items:flex-end">
+              <textarea id="chat-input" placeholder="Escreve uma mensagem…" rows="1"
+                style="flex:1;resize:none;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:9px 12px;font-size:13px;color:var(--text);outline:none;font-family:inherit;line-height:1.5;max-height:120px;overflow-y:auto"
+                onkeydown="chatInputKeydown(event)"
+                oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+              <button onclick="sendChatMessage()" style="flex-shrink:0;width:38px;height:38px;background:var(--blue);border:none;border-radius:10px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:background 0.15s" onmouseover="this.style.background='var(--blue2)'" onmouseout="this.style.background='var(--blue)'">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ VIEW: NATION DETAIL ════ -->
+    <div id="view-nation"><div id="nation-detail-content"></div></div>
+
+    <!-- ════ VIEW: ACCOUNT ════ -->
+    <div id="view-account"></div>
+
+    <!-- ════ VIEW: ADMIN ════ -->
+    <div id="view-admin">
+      <div class="section-header" style="margin-bottom:20px">
+        <div class="section-title">⚙️ Painel de Administração</div>
+      </div>
+      <!-- ADMIN TABS -->
+      <div class="tabs" style="margin-bottom:20px">
+        <button class="tab-btn active" id="atab-aprovacoes" onclick="switchAdminTab('aprovacoes')">
+          Aprovações <span id="admin-pending-count" style="background:rgba(59,130,246,0.2);color:var(--blue);font-size:10px;font-weight:800;padding:1px 7px;border-radius:10px;margin-left:4px">0</span>
+        </button>
+        <button class="tab-btn" id="atab-utilizadores" onclick="switchAdminTab('utilizadores')">Utilizadores</button>
+      </div>
+      <!-- TAB: APROVAÇÕES -->
+      <div id="admin-tab-aprovacoes">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Utilizadores a aguardar aprovação:</p>
+        <div class="trades-list" id="admin-pending-list">
+          <div style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center">A carregar...</div>
+        </div>
+      </div>
+      <!-- TAB: UTILIZADORES -->
+      <div id="admin-tab-utilizadores" style="display:none">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Todos os utilizadores registados:</p>
+        <div class="trades-list" id="admin-users-list">
+          <div style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center">A carregar...</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL LOGIN/REG -->
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="modal">
+    <div class="modal-topbar">
+      <h3 id="modal-title">Entrar na Conta</h3>
+      <button class="modal-close-btn" onclick="document.getElementById('overlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav" id="mobile-nav">
+  <div class="mobile-nav-items">
+    <button class="mobile-nav-item active" id="mnav-gallery" onclick="switchView('gallery')">
+      <span class="mn-icon">🃏</span>
+      Galeria
+    </button>
+    <button class="mobile-nav-item" id="mnav-trades" onclick="switchView('trades')">
+      <span class="mn-icon">🔄</span>
+      Trocas
+    </button>
+    <button class="mobile-nav-item" id="mnav-notifications" style="display:none;position:relative" onclick="switchView('notifications')">
+      <span class="mn-icon">🔔</span>
+      Notificações
+      <span class="notif-mnav-badge" id="notif-mnav-badge" style="display:none;position:absolute;top:4px;right:8px;background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:10px"></span>
+    </button>
+    <button class="mobile-nav-item" id="mnav-chat" onclick="switchView('chat')" style="display:none;position:relative">
+      <span class="mn-icon">💬</span>
+      Chat
+      <span class="notif-mnav-badge" id="chat-mnav-badge" style="display:none;position:absolute;top:4px;right:8px;background:var(--blue);color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:10px"></span>
+    </button>
+    <button class="mobile-nav-item" id="mnav-account" onclick="switchView('account')">
+      <span class="mn-icon">🧑</span>
+      Conta
+    </button>
+    <button class="mobile-nav-item" id="mnav-admin" style="display:none" onclick="switchView('admin')">
+      <span class="mn-icon">⚙️</span>
+      Admin
+    </button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  CONFIG SUPABASE
+// ══════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://ietrtkwnwtduxtpckvyc.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlldHJ0a3dud3RkdXh0cGNrdnljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzOTgzOTQsImV4cCI6MjA5NTk3NDM5NH0.jEug2TV2o1D35FITEk8lC1b09L1hpgqn_sisdzbPzdU';
+// SERVICE ROLE KEY — necessária para o admin redefinir passwords (Supabase Dashboard → Settings → API → service_role)
+const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlldHJ0a3dud3RkdXh0cGNrdnljIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MDM5ODM5NCwiZXhwIjoyMDk1OTc0Mzk0fQ.aNsCTKAlS2nmj12Xtx-gqBBhhUFaSb8lYFqv7BC466s';
+const { createClient } = supabase;
+let sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+let _accessToken = null;
+
+// ── ESTADO ────────────────────────────────────────────────────
+let currentUser    = null;
+let currentProfile = null;
+
+function sbAuthed() {
+  if (_accessToken) return createClient(SUPABASE_URL, SUPABASE_KEY, { global: { headers: { Authorization: `Bearer ${_accessToken}` } } });
+  return sb;
+}
+
+// ── MOSTRAR / ESCONDER APP ────────────────────────────────────────
+function showApp() {
+  document.getElementById('welcome-screen').style.display = 'none';
+  document.getElementById('main-layout').style.display   = 'flex';
+  if (window.innerWidth <= 768) {
+    document.getElementById('mobile-nav').style.display = 'block';
+  }
+  closeModal();
+}
+function showWelcome() {
+  document.getElementById('main-layout').style.display    = 'none';
+  document.getElementById('mobile-nav').style.display     = 'none';
+  document.getElementById('welcome-screen').style.display = 'flex';
+  sb.from('nations').select('*', { count: 'exact', head: true })
+    .then(({ count }) => { const e = document.getElementById('ws-nations'); if (e && count) e.textContent = count; });
+}
+
+// ── INICIALIZAÇÃO ──────────────────────────────────────────────
+async function initApp() {
+  // Tentar restaurar sessão guardada
+  try {
+    const saved = localStorage.getItem('cromosfc_session');
+    if (saved) {
+      const { user, accessToken } = JSON.parse(saved);
+      if (user && accessToken) {
+        await handleLoginSuccess(user, accessToken, true);
+        return;
+      }
+    }
+  } catch (e) { localStorage.removeItem('cromosfc_session'); }
+  showWelcome();
+}
+
+async function handleLoginSuccess(user, accessToken, fromRestore = false) {
+  _accessToken = accessToken;
+  currentUser  = user;
+  // Persistir sessão
+  try { localStorage.setItem('cromosfc_session', JSON.stringify({ user, accessToken })); } catch(e) {}
+  const profileResult = await fetchProfile();
+
+  if (profileResult === 'network_error') {
+    _accessToken = null; currentUser = null;
+    localStorage.removeItem('cromosfc_session');
+    showWelcome();
+    toast('❌ Sem ligação ao servidor Supabase. Verifica a tua ligação à internet.');
+    return;
+  }
+  if (profileResult === 'error' || !currentProfile) {
+    _accessToken = null; currentUser = null;
+    localStorage.removeItem('cromosfc_session');
+    if (fromRestore) { showWelcome(); toast('⚠️ Sessão expirada. Faz login novamente.'); return; }
+    toast('❌ Perfil não encontrado. Contacta o administrador.');
+    return;
+  }
+  if (currentProfile.status === 'pending') {
+    _accessToken = null; currentUser = null;
+    toast('⏳ Conta pendente de aprovação pelo administrador.');
+    return;
+  }
+  if (currentProfile.status === 'rejected') {
+    _accessToken = null; currentUser = null;
+    toast('❌ Conta rejeitada. Contacta o administrador.');
+    return;
+  }
+
+  // Utilizador aprovado
+  renderTopbar();
+  showApp();
+  switchView('gallery');
+  if (!fromRestore) toast(`✅ Bem-vindo, ${currentProfile.username}!`);
+  // Guardar email no perfil (para utilização do admin, ex: reset de password)
+  if (user.email && !currentProfile.email) {
+    sbAuthed().from('profiles').update({ email: user.email }).eq('id', user.id).then(() => {
+      currentProfile.email = user.email;
+    });
+  }
+  await loadNations();
+}
+
+async function fetchProfile() {
+  try {
+    const { data, error } = await sbAuthed().from('profiles').select('*').eq('id', currentUser.id).single();
+    if (error) {
+      console.error('[fetchProfile] erro:', error.code, error.message);
+      if (error.message && error.message.includes('fetch')) return 'network_error';
+      if (error.code === 'PGRST116') return 'not_found';
+      return 'error';
+    }
+    currentProfile = data;
+    return 'ok';
+  } catch (e) {
+    console.error('[fetchProfile] exceção:', e);
+    return 'network_error';
+  }
+}
+
+// ── TOPBAR ────────────────────────────────────────────────────
+function renderTopbar() {
+  const el = document.getElementById('topbar-actions');
+  if (currentProfile) {
+    const badge = currentProfile.status === 'pending'
+      ? '<span style="font-size:11px;background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);padding:2px 8px;border-radius:10px;font-weight:700;margin-left:6px">PENDENTE</span>'
+      : '';
+    el.innerHTML = `<span style="font-size:13px;font-weight:600;color:var(--muted)">👤 ${currentProfile.username}${badge}</span>
+      <button class="btn btn-ghost" onclick="doLogout()" style="display:none" id="topbar-desktop-logout">Sair</button>`;
+    // Mostrar botão Sair no topbar: desktop usa o inline, mobile usa o botão fixo à direita
+    const mobileLogout = document.getElementById('topbar-mobile-logout');
+    if (mobileLogout) mobileLogout.style.display = window.innerWidth <= 768 ? 'block' : 'none';
+    const desktopLogout = document.getElementById('topbar-desktop-logout');
+    if (desktopLogout) desktopLogout.style.display = window.innerWidth > 768 ? '' : 'none';
+    document.getElementById('nav-admin').style.display = currentProfile.is_admin ? 'flex' : 'none';
+    const mnavAdmin = document.getElementById('mnav-admin');
+    if (mnavAdmin) mnavAdmin.style.display = currentProfile.is_admin ? 'flex' : 'none';
+    // Notificações — só para utilizadores aprovados
+    if (currentProfile.status === 'approved') {
+      refreshNotifCount();
+      subscribeNotifications();
+      refreshChatCount();
+      subscribeChatMessages();
+      // Mostrar nav Chat
+      const navChat  = document.getElementById('nav-chat');
+      const mnavChat = document.getElementById('mnav-chat');
+      if (navChat)  navChat.style.display  = 'flex';
+      if (mnavChat) mnavChat.style.display = 'flex';
+    }
+  } else {
+    el.innerHTML = `<button class="btn btn-ghost" onclick="openModal()">Entrar</button>
+      <button class="btn btn-primary" onclick="openModal('reg')">Registar</button>`;
+    document.getElementById('nav-admin').style.display = 'none';
+    const mnavAdmin = document.getElementById('mnav-admin');
+    if (mnavAdmin) mnavAdmin.style.display = 'none';
+    // Esconder bell e nav de notificações
+    const bell = document.getElementById('notif-bell');
+    if (bell) bell.style.display = 'none';
+    const navNotif = document.getElementById('nav-notifications');
+    if (navNotif) navNotif.style.display = 'none';
+    const mnavNotif = document.getElementById('mnav-notifications');
+    if (mnavNotif) mnavNotif.style.display = 'none';
+    const navChat  = document.getElementById('nav-chat');
+    const mnavChat = document.getElementById('mnav-chat');
+    if (navChat)  navChat.style.display  = 'none';
+    if (mnavChat) mnavChat.style.display = 'none';
+    if (_notifSubscription) { sbAuthed().removeChannel(_notifSubscription); _notifSubscription = null; }
+    if (_chatSubscription)  { sbAuthed().removeChannel(_chatSubscription);  _chatSubscription  = null; }
+  }
+}
+
+// ── GALERIA: SELEÇÕES ─────────────────────────────────────────
+async function loadNations() {
+  const grid = document.getElementById('nationsGrid');
+  grid.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;grid-column:1/-1">A carregar seleções...</div>';
+
+  const { data: nations, error } = await sbAuthed().from('nations').select('*').order('display_order');
+  if (error) {
+    grid.innerHTML = '<div style="color:var(--red);font-size:13px;padding:20px 0;grid-column:1/-1">❌ Erro ao carregar dados. Verifica a ligação.</div>';
+    console.error(error);
+    return;
+  }
+
+  // Coleção do utilizador (se aprovado)
+  let colMap = {};
+  if (currentProfile?.status === 'approved') {
+    const { data: col } = await sbAuthed()
+      .from('user_collection')
+      .select('quantity, stickers(nation_id)')
+      .eq('user_id', currentUser.id);
+    if (col) col.forEach(r => {
+      const nid = r.stickers?.nation_id;
+      if (nid) colMap[nid] = (colMap[nid] || 0) + 1;
+    });
+  }
+
+  // Ordenar: móvel → por display_order crescente (1,2,3…)
+  //          desktop → ímpares primeiro, depois pares (layout 2 colunas)
+  function sortNations(list) {
+    const mobile = window.innerWidth <= 768;
+    if (mobile) {
+      return [...list].sort((a, b) => a.display_order - b.display_order);
+    }
+    return [...list].sort((a, b) => {
+      const aIsEven = a.display_order % 2 === 0 ? 1 : 0;
+      const bIsEven = b.display_order % 2 === 0 ? 1 : 0;
+      if (aIsEven !== bIsEven) return aIsEven - bIsEven;
+      return a.display_order - b.display_order;
+    });
+  }
+
+  function renderNationCards(list) {
+    grid.innerHTML = '';
+    list.forEach(n => {
+      const cur      = colMap[n.id] || 0;
+      const tot      = n.total_stickers;
+      const pct      = Math.round(cur / tot * 100);
+      const complete = cur >= tot;
+      const card = document.createElement('div');
+      card.className = 'nation-card' + (complete ? ' complete' : '');
+      card.innerHTML = `
+        <div class="flag-circle"><span>${n.flag_emoji}</span>${cur >= 18 && !complete ? '<span class="gold-star">⭐</span>' : ''}</div>
+        <div class="nation-name">${n.name}</div>
+        <div class="nation-prog">
+          <div class="nation-prog-nums"><span class="prog-cur">${cur}</span><span class="prog-tot">/ ${tot}</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      card.onclick = () => openNation(n);
+      grid.appendChild(card);
+    });
+    if (typeof twemoji !== 'undefined') twemoji.parse(grid, { folder: 'svg', ext: '.svg' });
+  }
+
+  renderNationCards(sortNations(nations));
+
+  // Re-ordenar quando o utilizador redimensiona entre mobile e desktop
+  let _lastMobile = window.innerWidth <= 768;
+  if (!window._nationsResizeHandler) {
+    window._nationsResizeHandler = () => {
+      const nowMobile = window.innerWidth <= 768;
+      if (nowMobile !== _lastMobile) {
+        _lastMobile = nowMobile;
+        renderNationCards(sortNations(nations));
+      }
+    };
+    window.addEventListener('resize', window._nationsResizeHandler);
+  } else {
+    // Actualizar o handler para a lista de nações corrente
+    window.removeEventListener('resize', window._nationsResizeHandler);
+    window._nationsResizeHandler = () => {
+      const nowMobile = window.innerWidth <= 768;
+      if (nowMobile !== _lastMobile) {
+        _lastMobile = nowMobile;
+        renderNationCards(sortNations(nations));
+      }
+    };
+    window.addEventListener('resize', window._nationsResizeHandler);
+  }
+
+  const statEl = document.getElementById('stat-nations');
+  if (statEl) statEl.textContent = nations.length;
+
+  // Actualizar totalizador da sidebar
+  const totalStickers = nations.reduce((s, n) => s + n.total_stickers, 0);
+  const totalOwned    = currentProfile?.status === 'approved'
+    ? Object.values(colMap).reduce((s, v) => s + v, 0)
+    : 0;
+  const spNums = document.getElementById('sp-nums');
+  const spTotal = document.getElementById('sp-total');
+  const spFill  = document.getElementById('sp-fill');
+  if (spNums)  spNums.childNodes[0].textContent = totalOwned + ' ';
+  if (spTotal) spTotal.textContent = '/ ' + totalStickers;
+  if (spFill)  spFill.style.width = totalStickers > 0 ? Math.round(totalOwned / totalStickers * 100) + '%' : '0%';
+
+  // Carregar stats dinâmicas
+  const usersEl       = document.getElementById('stat-users');
+  const repEl         = document.getElementById('stat-repetidos');
+  const collectedEl   = document.getElementById('stat-collected');
+  const assocEl       = document.getElementById('stat-associations');
+
+  // Número de utilizadores aprovados
+  if (usersEl) {
+    sb.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'approved')
+      .then(({ count }) => { if (count != null) usersEl.textContent = count.toLocaleString('pt-PT'); });
+  }
+
+  if (currentUser) {
+    // Total de cromos registados (conta linhas — cada linha = 1 cromo possuído)
+    if (collectedEl) {
+      sbAuthed().from('user_collection').select('sticker_id', { count: 'exact', head: true })
+        .then(({ count }) => {
+          if (count != null) collectedEl.textContent = count.toLocaleString('pt-PT');
+        });
+    }
+    // Total de repetidos (soma das quantidades — cada unidade = 1 extra para trocar)
+    if (repEl) {
+      sbAuthed().from('user_collection').select('quantity').gt('quantity', 0)
+        .then(({ data }) => {
+          if (data) repEl.textContent = data.reduce((sum, r) => sum + r.quantity, 0).toLocaleString('pt-PT');
+        });
+    }
+    // Associações únicas (pela favorite_team que guarda a tag)
+    if (assocEl) {
+      sb.from('profiles').select('favorite_team').eq('status', 'approved').not('favorite_team', 'is', null).neq('favorite_team', '')
+        .then(({ data }) => {
+          if (data) {
+            const unique = new Set(data.map(r => r.favorite_team).filter(Boolean));
+            assocEl.textContent = unique.size.toLocaleString('pt-PT');
+          }
+        });
+    }
+  }
+
+}
+
+// ── NATION DETAIL ───────────────────────────────────────────
+async function openNation(nation) {
+  switchView('nation');
+  const el = document.getElementById('nation-detail-content');
+  el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0">A carregar cromos...</div>';
+
+  const start = nation.sticker_start ?? 1;
+
+  const [stickerRes, colRes] = await Promise.all([
+    sbAuthed().from('stickers').select('*').eq('nation_id', nation.id).order('number'),
+    currentProfile?.status === 'approved'
+      ? sbAuthed().from('user_collection').select('sticker_id, quantity').eq('user_id', currentUser.id)
+      : Promise.resolve({ data: [] })
+  ]);
+
+  // Map by sorted position (index+1 = local slot 1..N) so that stickers stored
+  // with global numbers (e.g. 21-40 for Italy) are still found correctly.
+  const stickerMap = {};
+  const _sortedStickers = (stickerRes.data || []).slice().sort((a, b) => a.number - b.number);
+  _sortedStickers.forEach((s, idx) => stickerMap[idx + 1] = s);
+  const myMap = {};
+  (colRes.data || []).forEach(r => myMap[r.sticker_id] = r.quantity);
+  const ownedSet = new Set(Object.keys(myMap).map(Number));
+
+  const ownedCount = (stickerRes.data || []).filter(s => ownedSet.has(s.id)).length;
+  const canEdit = currentProfile?.status === 'approved';
+
+  el.innerHTML = `
+    <div class="nation-detail-header">
+      <div class="nd-top-row">
+        <button class="nd-back" onclick="switchView('gallery');loadNations()">← Galeria</button>
+        <div class="nd-flag">${nation.flag_emoji}</div>
+        <div class="nd-name">${nation.name}</div>
+      </div>
+      <div class="nd-info">
+        <div class="nd-prog" id="nd-prog-text">${ownedCount} / ${nation.total_stickers} cromos &nbsp;·&nbsp; #${start} – #${start + nation.total_stickers - 1}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px;font-style:italic">* A numeração abaixo do jogador serve para indicar o n.º de cartas repetidas.</div>
+      </div>
+    </div>
+    <div class="stickers-grid" id="stickers-grid"></div>
+  `;
+
+  if (typeof twemoji !== 'undefined') twemoji.parse(document.querySelector('.nd-flag'), { folder: 'svg', ext: '.svg' });
+
+  const grid = document.getElementById('stickers-grid');
+
+  async function saveQty(stickerId, qty) {
+    if (!canEdit) return;
+    if (qty <= 0) {
+      await sbAuthed().from('user_collection').delete().eq('user_id', currentUser.id).eq('sticker_id', stickerId);
+    } else {
+      await sbAuthed().from('user_collection').upsert({ user_id: currentUser.id, sticker_id: stickerId, quantity: qty }, { onConflict: 'user_id,sticker_id' });
+    }
+    // update header count
+    const owned = grid.querySelectorAll('.sc-card.owned').length;
+    const progEl = document.getElementById('nd-prog-text');
+    if (progEl) progEl.textContent = `${owned} / ${nation.total_stickers} cromos  ·  #${start} – #${start + nation.total_stickers - 1}`;
+  }
+
+  for (let i = 1; i <= nation.total_stickers; i++) {
+    const s       = stickerMap[i];
+    const globalN = start + i - 1;
+    const qty     = s ? (myMap[s.id] ?? 0) : 0;
+    const owned   = s ? ownedSet.has(s.id) : false;
+    const card = document.createElement('div');
+    card.className = 'sc-card' + (owned ? ' owned' : ' missing');
+    if (canEdit && s) {
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function(e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'LABEL') return;
+        const cb = card.querySelector('.sc-check-box');
+        if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); }
+      });
+    }
+
+    if (s) {
+      const rarityVal = s.rarity || 1;
+      const posColor = rarityVal >= 7 ? '#d97706' : rarityVal >= 6 ? '#7c3aed' : '#2563eb';
+      const diamondColor = rarityVal >= 7 ? '#fbbf24' : rarityVal >= 6 ? '#a78bfa' : '#93c5fd';
+      const diamondHtml = Array.from({length: rarityVal}, () =>
+        `<span style="color:${diamondColor}">&#9670;</span>`
+      ).join('');
+      card.innerHTML = `
+        <div class="sc-top-row">
+          ${canEdit ? `<input type="checkbox" class="sc-check-box" ${owned ? 'checked' : ''} onchange="scToggle(this,${s.id})" onclick="event.stopPropagation()">` : ''}
+        </div>
+        <div class="sc-bignum-wrap">
+          <div class="sc-bignum-box">
+            <span class="sc-bignum">${globalN}</span>
+          </div>
+        </div>
+        <div class="sc-pos-badge"><span class="sc-pos" style="background:${posColor}">${s.position}</span></div>
+        <div class="sc-name"><span class="sc-pos-inline" style="color:${posColor}">[${s.position}]</span> ${s.player_name}</div>
+        <div class="sc-diamonds">${diamondHtml}</div>
+        ${canEdit ? `
+        <div class="sc-controls">
+          <div class="sc-qty-row ${owned ? '' : 'disabled'}" id="sc-qrow-${s.id}">
+            <button class="sc-qty-btn" onclick="scQty(${s.id},-1)" ${qty <= 0 ? 'disabled' : ''} id="sc-qminus-${s.id}">−</button>
+            <span class="sc-qty-val" id="sc-qval-${s.id}">${owned ? qty : 0}</span>
+            <button class="sc-qty-btn" onclick="scQty(${s.id},1)" id="sc-qplus-${s.id}">＋</button>
+          </div>
+        </div>` : ''}
+      `;
+    } else {
+      card.innerHTML = `
+        <div class="sc-top-row"></div>
+        <div class="sc-bignum-wrap">
+          <div class="sc-bignum-box" style="border-color:rgba(255,255,255,0.1)">
+            <span class="sc-bignum" style="color:rgba(255,255,255,0.15)">${globalN}</span>
+          </div>
+        </div>
+        <div class="sc-name" style="color:var(--muted)">Por revelar</div>
+        <div class="sc-diamonds"></div>`;
+    }
+    grid.appendChild(card);
+  }
+
+  if (typeof twemoji !== 'undefined') twemoji.parse(grid, { folder: 'svg', ext: '.svg' });
+}
+
+// Checkbox toggle: owned on/off
+function scToggle(checkbox, stickerId) {
+  const card   = checkbox.closest('.sc-card');
+  const qrow   = document.getElementById('sc-qrow-' + stickerId);
+  const qval   = document.getElementById('sc-qval-' + stickerId);
+  const qminus = document.getElementById('sc-qminus-' + stickerId);
+  const pedirRow = document.getElementById('sc-pedir-row-' + stickerId);
+  if (checkbox.checked) {
+    card.classList.add('owned');
+    card.classList.remove('missing');
+    qrow.classList.remove('disabled');
+    qval.textContent = '0';
+    qminus.disabled = true;
+    _scSave(stickerId, 0);
+  } else {
+    card.classList.remove('owned');
+    card.classList.add('missing');
+    qrow.classList.add('disabled');
+    qval.textContent = '0';
+    qminus.disabled = true;
+    _scSave(stickerId, -1);
+  }
+}
+
+// +/- quantity
+function scQty(stickerId, delta) {
+  const qval   = document.getElementById('sc-qval-' + stickerId);
+  const qminus = document.getElementById('sc-qminus-' + stickerId);
+  let val = parseInt(qval.textContent) + delta;
+  if (val < 0) val = 0;
+  qval.textContent = val;
+  qminus.disabled = val <= 0;
+  _scSave(stickerId, val);
+}
+
+// Pedir toggle (wishlist) removido — cromos em falta são agora calculados automaticamente
+
+// Save debounced
+const _scDebounce = {};
+function _scSave(stickerId, qty) {
+  clearTimeout(_scDebounce[stickerId]);
+  _scDebounce[stickerId] = setTimeout(async () => {
+    if (!currentUser) return;
+    let err;
+    if (qty < 0) {
+      ({ error: err } = await sbAuthed().from('user_collection').delete().eq('user_id', currentUser.id).eq('sticker_id', stickerId));
+    } else {
+      ({ error: err } = await sbAuthed().from('user_collection').upsert({ user_id: currentUser.id, sticker_id: stickerId, quantity: qty }, { onConflict: 'user_id,sticker_id' }));
+    }
+    if (err) {
+      console.error('Erro ao guardar cromo', stickerId, err);
+      toast('❌ Erro ao guardar. Verifica a ligação e tenta de novo.');
+      // Reverter checkbox visualmente
+      const cb = document.querySelector(`.sc-check-box[onchange*='${stickerId}']`);
+      if (cb) {
+        cb.checked = qty < 0; // se estava a apagar, reverter para checked; se estava a guardar, reverter para unchecked
+        const card = cb.closest('.sc-card');
+        if (card) {
+          if (qty < 0) { card.classList.add('owned'); card.classList.remove('missing'); }
+          else { card.classList.remove('owned'); card.classList.add('missing'); }
+        }
+      }
+      return;
+    }
+    // update progress text
+    const owned = document.querySelectorAll('.sc-card.owned').length;
+    const progEl = document.getElementById('nd-prog-text');
+    if (progEl) {
+      progEl.textContent = progEl.textContent.replace(/^\d+/, owned);
+    }
+  }, 600);
+}
+
+// ── AUTH: REGISTO ─────────────────────────────────────────────
+async function doRegister(btnEl) {
+  const form     = btnEl.parentElement;
+  const email    = form.querySelector('input[type="email"]')?.value.trim();
+  const pw       = form.querySelector('input[type="password"]')?.value;
+  const username = form.querySelector('input[type="text"]')?.value.trim();
+  const association = document.getElementById('m-association')?.value.trim();
+  const associationName = document.getElementById('m-association-name')?.value.trim();
+  const btn      = btnEl;
+  if (!email || !pw || !username) { toast('⚠️ Preenche todos os campos obrigatórios'); return; }
+  // Validação email
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) { toast('⚠️ Formato de email inválido'); return; }
+  if (pw.length < 6)           { toast('⚠️ Password com mínimo 6 caracteres'); return; }
+  // Tag obrigatória: #XXXXXX
+  if (!association) { toast('⚠️ A tag da associação é obrigatória'); return; }
+  const tagRegex = /^#[A-Z0-9]{6}$/;
+  if (!tagRegex.test(association)) { toast('⚠️ A tag deve ter o formato #XXXXXX (# seguido de 6 letras maiúsculas ou números)'); return; }
+  if (!associationName) { toast('⚠️ O nome da associação é obrigatório'); return; }
+  btn.textContent = 'A criar conta...'; btn.disabled = true;
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: pw, data: { username, favorite_team: association, association_name: associationName } })
+  });
+  let data;
+  try { data = await res.json(); } catch { data = {}; }
+  btn.textContent = 'Criar Conta Grátis'; btn.disabled = false;
+  if (!res.ok) {
+    const msg = data.msg || data.message || data.error_description || 'Erro ao registar';
+    toast('❌ ' + (msg.includes('already') ? 'Email já registado' : msg));
+    return;
+  }
+  closeModal();
+  toast('✅ Conta criada! Aguarda aprovação do administrador.');
+  // Notificar administradores por email
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/send-notification-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SUPABASE_KEY}` },
+      body: JSON.stringify({ type: 'new_registration', username, email, association, associationName })
+    });
+  } catch (e) { console.warn('Email admin não enviado:', e); }
+}
+
+// ── AUTH: LOGIN ───────────────────────────────────────────────
+async function doLogin(btnEl) {
+  const form  = btnEl.closest('div') || btnEl.parentElement;
+  const email = form.querySelector('input[type="email"]')?.value.trim()
+             || document.querySelector('input[type="email"]')?.value.trim();
+  const pw    = form.querySelector('input[type="password"]')?.value
+             || document.querySelector('input[type="password"]')?.value;
+
+  console.log('[doLogin] email:', email, '| pw length:', pw?.length);
+
+  if (!email || !pw) { toast('⚠️ Preenche email e password'); return; }
+
+  btnEl.textContent = 'A entrar...'; btnEl.disabled = true;
+
+  // Teste de conectividade rápido
+  try {
+    const ping = await fetch(`${SUPABASE_URL}/auth/v1/health`, { method: 'GET', headers: { 'apikey': SUPABASE_KEY } });
+    console.log('[doLogin] ping status:', ping.status);
+  } catch (pingErr) {
+    console.error('[doLogin] PING FALHOU:', pingErr);
+    btnEl.textContent = 'Entrar'; btnEl.disabled = false;
+    toast(`❌ Sem acesso ao Supabase (${pingErr.message}). Verifica extensões do browser ou VPN.`);
+    return;
+  }
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+    console.log('[doLogin] data:', data, '| error:', error);
+
+    if (error) {
+      const msg = error.message || 'Erro ao autenticar';
+      if (msg.toLowerCase().includes('invalid login')) {
+        toast('❌ Email ou password incorrectos.');
+      } else if (msg.toLowerCase().includes('email not confirmed')) {
+        toast('❌ Email não confirmado. Verifica a tua caixa de correio.');
+      } else {
+        toast('❌ ' + msg);
+      }
+      return;
+    }
+
+    await handleLoginSuccess(data.user, data.session.access_token);
+
+  } catch (e) {
+    console.error('[doLogin] exceção:', e);
+    if (e.message === 'Failed to fetch') {
+      toast('❌ Sem ligação ao servidor. O projecto Supabase pode estar pausado.');
+    } else {
+      toast('❌ Erro inesperado: ' + e.message);
+    }
+  } finally {
+    btnEl.textContent = 'Entrar'; btnEl.disabled = false;
+  }
+}
+
+// ── AUTH: LOGOUT ──────────────────────────────────────────────
+async function doLogout() {
+  if (_accessToken) {
+    fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${_accessToken}` }
+    }).catch(() => {});
+  }
+  _accessToken   = null;
+  currentUser    = null;
+  currentProfile = null;
+  localStorage.removeItem('cromosfc_session');
+  renderTopbar();
+  showWelcome();
+  toast('👋 Sessão terminada.');
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────
+let _adminCurrentTab = 'aprovacoes';
+
+function switchAdminTab(tab) {
+  _adminCurrentTab = tab;
+  ['aprovacoes', 'utilizadores'].forEach(t => {
+    const el  = document.getElementById('admin-tab-' + t);
+    const btn = document.getElementById('atab-' + t);
+    if (el)  el.style.display  = t === tab ? 'block' : 'none';
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
+  if (tab === 'utilizadores') loadAllUsers();
+}
+
+async function loadAdminPanel() {
+  const list  = document.getElementById('admin-pending-list');
+  const count = document.getElementById('admin-pending-count');
+  if (!currentProfile?.is_admin) {
+    list.innerHTML = '<div style="color:var(--red);font-size:13px;padding:20px 0;text-align:center">⛔ Acesso negado.</div>';
+    return;
+  }
+  list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0">A carregar...</div>';
+  const { data, error } = await sbAuthed().from('profiles')
+    .select('id, username, favorite_team, association_name, email, created_at')
+    .eq('status', 'pending').order('created_at');
+  if (error) { list.innerHTML = '<div style="color:var(--red)">Erro ao carregar.</div>'; return; }
+  if (count) count.textContent = data?.length || 0;
+  if (!data?.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:24px 0;text-align:center">✅ Sem utilizadores pendentes.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  data.forEach(u => {
+    const row = document.createElement('div');
+    row.id = 'arow-' + u.id;
+    row.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;flex-direction:column;gap:10px';
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="tr-avatar">👤</div>
+        <div class="tr-info">
+          <div class="tr-user">${u.username}</div>
+          <div class="tr-desc" style="display:flex;flex-direction:column;gap:2px;white-space:normal">
+            <span>${u.favorite_team ? `<span style="background:rgba(59,130,246,0.15);color:#60a5fa;border:1px solid rgba(59,130,246,0.3);font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;margin-right:4px">${u.favorite_team}</span>` : ''}${u.association_name || '<span style="color:var(--muted)">Sem associação</span>'}</span>
+            <span style="font-size:11px;color:var(--muted)">📧 ${u.email || '—'}</span>
+            <span style="font-size:10px;color:var(--muted)">Registo: ${new Date(u.created_at).toLocaleDateString('pt-PT')}</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" style="flex:1;font-size:12px;padding:8px 0" onclick="approveUser('${u.id}','${u.username}')">✓ Aprovar</button>
+        <button class="btn btn-ghost" style="flex:1;font-size:12px;padding:8px 0;color:var(--red);border-color:rgba(239,68,68,0.3)" onclick="rejectUser('${u.id}','${u.username}')">✕ Rejeitar</button>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+
+async function loadAllUsers() {
+  const list = document.getElementById('admin-users-list');
+  if (!currentProfile?.is_admin) {
+    list.innerHTML = '<div style="color:var(--red);font-size:13px;padding:20px 0;text-align:center">⛔ Acesso negado.</div>';
+    return;
+  }
+  list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0">A carregar...</div>';
+  const { data, error } = await sbAuthed().from('profiles')
+    .select('id, username, email, status, is_admin, created_at, favorite_team, association_name')
+    .order('created_at', { ascending: false });
+  if (error) { list.innerHTML = '<div style="color:var(--red)">Erro ao carregar utilizadores.</div>'; return; }
+  if (!data?.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:24px 0;text-align:center">Sem utilizadores.</div>';
+    return;
+  }
+  const statusLabel = { pending: '⏳ Pendente', approved: '✅ Aprovado', rejected: '❌ Rejeitado' };
+  const statusColor = { pending: '#f59e0b', approved: '#22c55e', rejected: '#ef4444' };
+  list.innerHTML = '';
+  data.forEach(u => {
+    const row = document.createElement('div');
+    row.className = 'trade-row';
+    row.style.cssText = 'flex-wrap:wrap;gap:8px;';
+    row.innerHTML = `
+      <div class="tr-avatar" style="font-size:20px">${u.is_admin ? '🛡️' : '👤'}</div>
+      <div class="tr-info" style="flex:1;min-width:120px">
+        <div class="tr-user">${u.username}${u.is_admin ? ' <span style="font-size:10px;background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);padding:1px 6px;border-radius:8px;font-weight:700">ADMIN</span>' : ''}</div>
+        <div class="tr-desc" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="color:${statusColor[u.status] || 'var(--muted)'};font-weight:700;font-size:11px">${statusLabel[u.status] || u.status}</span>
+          <span>·</span>
+          <span style="font-size:11px;color:var(--muted)">${u.email || '<em>sem email guardado</em>'}</span>
+        </div>
+        ${(u.favorite_team || u.association_name) ? `<div style="font-size:11px;color:var(--cyan);margin-top:2px;font-weight:600">${[u.favorite_team, u.association_name].filter(Boolean).join(' · ')}</div>` : ''}
+      </div>
+      <button class="btn btn-ghost" style="font-size:11px;padding:5px 12px;white-space:nowrap"
+        onclick="adminResetPassword('${u.id}','${u.username}')">
+        🔑 Reset Password
+      </button>
+      ${!u.is_admin && u.id !== currentUser.id ? `
+      <button class="btn btn-ghost" style="font-size:11px;padding:5px 12px;white-space:nowrap;color:var(--red);border-color:rgba(239,68,68,0.3)" id="del-btn-${u.id}"
+        onclick="adminDeleteUser('${u.id}','${u.username}')">
+        🗑️ Apagar
+      </button>` : ''}
+    `;
+    list.appendChild(row);
+  });
+}
+
+async function adminDeleteUser(userId, username) {
+  if (!currentProfile?.is_admin) { toast('⛔ Acesso negado.'); return; }
+  if (!SUPABASE_SERVICE_KEY) {
+    alert('⚠️ SUPABASE_SERVICE_KEY não está definida.\nNecessitária para apagar utilizadores.');
+    return;
+  }
+  if (!confirm(`Apagar definitivamente o utilizador "${username}"?\n\nEsta ação é irreversível e remove todos os dados associados.`)) return;
+  const btn = document.getElementById('del-btn-' + userId);
+  if (btn) { btn.textContent = 'A apagar...'; btn.disabled = true; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${userId}`, {
+      method: 'DELETE',
+      headers: {
+        'apikey': SUPABASE_SERVICE_KEY,
+        'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`
+      }
+    });
+    if (res.ok || res.status === 200) {
+      document.getElementById('del-btn-' + userId)?.closest('.trade-row')?.remove();
+      toast(`🗑️ ${username} apagado com sucesso.`);
+    } else {
+      const d = await res.json().catch(() => ({}));
+      toast('❌ Erro: ' + (d.msg || d.message || 'Não foi possível apagar o utilizador.'));
+      if (btn) { btn.textContent = '🗑️ Apagar'; btn.disabled = false; }
+    }
+  } catch (e) {
+    toast('❌ Erro inesperado: ' + e.message);
+    if (btn) { btn.textContent = '🗑️ Apagar'; btn.disabled = false; }
+  }
+}
+
+async function adminResetPassword(userId, username) {
+  if (!SUPABASE_SERVICE_KEY) {
+    alert('⚠️ SUPABASE_SERVICE_KEY não está definida.\nAdiciona a tua service_role key no topo do ficheiro index.html para usar esta funcionalidade.');
+    return;
+  }
+  const tempPw = 'galeriasuperstar';
+  if (!confirm(`Redefinir password de "${username}"?\n\nA password será redefinida para:\n${tempPw}\n\nUm email será enviado ao utilizador. Confirmar?`)) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${userId}`, {
+      method: 'PUT',
+      headers: {
+        'apikey': SUPABASE_SERVICE_KEY,
+        'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ password: tempPw })
+    });
+    const resData = await res.json().catch(() => ({}));
+    console.log('[adminResetPassword] status:', res.status, 'body:', JSON.stringify(resData));
+    if (!res.ok) {
+      const detail = resData.error_description || resData.msg || resData.message || resData.error || JSON.stringify(resData);
+      toast('❌ Erro ' + res.status + ': ' + (detail || 'Sem detalhe'));
+      return;
+    }
+    // Enviar email ao utilizador
+    try {
+      const mailRes = await fetch(`${SUPABASE_URL}/functions/v1/send-notification-email`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ type: 'password_reset', user_id: userId, password: tempPw })
+      });
+      if (mailRes.ok) {
+        toast(`✅ Password de ${username} redefinida. Email enviado ao utilizador.`);
+      } else {
+        const mailErr = await mailRes.json().catch(() => ({}));
+        console.error('[resetPassword] email error:', mailErr);
+        toast(`✅ Password redefinida, mas o email falhou: ${mailErr.message || mailRes.status}`);
+      }
+    } catch (mailErr) {
+      console.warn('Email não enviado:', mailErr);
+      toast(`✅ Password de ${username} redefinida. (Email não enviado: ${mailErr.message})`);
+    }
+  } catch (e) {
+    toast('❌ Erro inesperado: ' + e.message);
+  }
+}
+
+async function approveUser(id, username) {
+  const { error } = await sbAuthed().from('profiles').update({ status: 'approved' }).eq('id', id);
+  if (error) { toast('❌ Erro ao aprovar'); return; }
+  document.getElementById('arow-' + id)?.remove();
+  const c = document.getElementById('admin-pending-count');
+  if (c) c.textContent = Math.max(0, +c.textContent - 1);
+  toast(`✅ ${username} aprovado!`);
+}
+
+async function rejectUser(id, username) {
+  const { error } = await sbAuthed().from('profiles').update({ status: 'rejected' }).eq('id', id);
+  if (error) { toast('❌ Erro ao rejeitar'); return; }
+  document.getElementById('arow-' + id)?.remove();
+  const c = document.getElementById('admin-pending-count');
+  if (c) c.textContent = Math.max(0, +c.textContent - 1);
+  toast(`🚫 ${username} rejeitado.`);
+  // Enviar email de rejeição
+  try {
+    const mailResp = await fetch(`${SUPABASE_URL}/functions/v1/send-notification-email`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ type: 'account_rejected', user_id: id, username })
+    });
+    if (!mailResp.ok) {
+      const errText = await mailResp.text().catch(() => mailResp.status);
+      console.error('Email rejeição falhou:', mailResp.status, errText);
+      toast('⚠️ Utilizador rejeitado mas o email não foi enviado. Ver consola.');
+    }
+  } catch (e) {
+    console.error('Email rejeição exceção:', e);
+    toast('⚠️ Utilizador rejeitado mas o email não foi enviado.');
+  }
+}
+
+// ── TROCAS SEMANAIS ────────────────────────────────────────────
+const WEEKLY_TRADE_LIMIT = 7;
+
+function getWeekStart() {
+  const now = new Date();
+  const d   = new Date(now);
+  d.setDate(d.getDate() - now.getDay()); // recua para Domingo
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+// Devolve as trocas disponíveis definidas manualmente (WEEKLY_TRADE_LIMIT se não definido esta semana)
+function getEffectiveManualAvailable() {
+  if (!currentProfile) return WEEKLY_TRADE_LIMIT;
+  const setAt = currentProfile.weekly_trades_manual_set_at;
+  if (!setAt || new Date(setAt) < new Date(getWeekStart())) return WEEKLY_TRADE_LIMIT;
+  const val = currentProfile.weekly_trades_manual ?? WEEKLY_TRADE_LIMIT;
+  return Math.min(Math.max(val, 0), WEEKLY_TRADE_LIMIT);
+}
+
+async function loadWeeklyTradeCount() {
+  if (!currentUser) return;
+  const weekStart = getWeekStart();
+  const { count } = await sbAuthed().from('completed_trades')
+    .select('id', { count: 'exact' })
+    .eq('user_a_id', currentUser.id)
+    .gte('completed_at', weekStart);
+  const appUsed         = count ?? 0;
+  const appAvailable    = WEEKLY_TRADE_LIMIT - appUsed;
+  const manualAvailable = getEffectiveManualAvailable();
+  const effectiveAvailable = Math.min(manualAvailable, appAvailable);
+  const full  = effectiveAvailable <= 0;
+  const warn  = effectiveAvailable <= 2 && !full;
+  const color  = full ? '#f87171'  : warn ? 'var(--gold)' : '#4ade80';
+  const bg     = full ? 'rgba(239,68,68,0.1)'  : warn ? 'rgba(245,158,11,0.1)' : 'rgba(34,197,94,0.1)';
+  const border = full ? 'rgba(239,68,68,0.25)' : warn ? 'rgba(245,158,11,0.25)' : 'rgba(34,197,94,0.25)';
+  const label  = `🔄 ${effectiveAvailable} / ${WEEKLY_TRADE_LIMIT} trocas disponíveis${full ? ' 🔒' : ''}`;
+  // Chip da vista de trocas (disponíveis)
+  const el = document.getElementById('weekly-trade-counter');
+  if (el) {
+    el.style.display = 'flex';
+    el.textContent   = label;
+    el.style.color   = color; el.style.background = bg; el.style.borderColor = border;
+  }
+  // Chip da página de conta (efetuadas)
+  const accChip = document.getElementById('acc-weekly-chip');
+  if (accChip) {
+    const doneColor  = appUsed >= WEEKLY_TRADE_LIMIT ? '#f87171' : appUsed > 0 ? '#fbbf24' : '#4ade80';
+    const doneBg     = appUsed >= WEEKLY_TRADE_LIMIT ? 'rgba(239,68,68,0.1)' : appUsed > 0 ? 'rgba(251,191,36,0.1)' : 'rgba(34,197,94,0.1)';
+    const doneBorder = appUsed >= WEEKLY_TRADE_LIMIT ? 'rgba(239,68,68,0.25)' : appUsed > 0 ? 'rgba(251,191,36,0.25)' : 'rgba(34,197,94,0.25)';
+    accChip.textContent   = `🔄 ${appUsed} / ${WEEKLY_TRADE_LIMIT} trocas efetuadas`;
+    accChip.style.color   = doneColor; accChip.style.background = doneBg; accChip.style.borderColor = doneBorder;
+  }
+  return effectiveAvailable;
+}
+
+// ── VISTA ─────────────────────────────────────────────────────
+function switchView(v) {
+  ['gallery','trades','account','admin','nation','notifications','chat'].forEach(id => {
+    const el = document.getElementById('view-' + id);
+    if (el) el.style.display = 'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-item').forEach(el => el.classList.remove('active'));
+  const view = document.getElementById('view-' + v);
+  if (view) view.style.display = 'block';
+  const nav = document.getElementById('nav-' + v);
+  if (nav) nav.classList.add('active');
+  const mnav = document.getElementById('mnav-' + v);
+  if (mnav) mnav.classList.add('active');
+  if (v === 'admin')         loadAdminPanel();
+  if (v === 'account')       { renderAccountView(); loadWeeklyTradeCount(); }
+  if (v === 'trades')        loadTradesView();
+  if (v === 'notifications') loadNotificationsView();
+  if (v === 'chat')          loadChatView();
+}
+
+function loadTradesView() {
+  // Limpar resultados antigos de match para evitar dados stale
+  window._lastMatchResults = null;
+  window._lastMatchRows = null;
+  const matchEl = document.getElementById('match-results');
+  if (matchEl) matchEl.innerHTML = '';
+  const filterUser = document.getElementById('match-filter-user');
+  const filterAssoc = document.getElementById('match-filter-assoc');
+  if (filterUser) filterUser.value = '';
+  if (filterAssoc) filterAssoc.value = '';
+  _matchDirFilter = 'quero';
+  // Repor botões para estado desabilitado até pesquisar
+  ['mf-dir-quero', 'mf-dir-tenho'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.4';
+      btn.style.cursor = 'not-allowed';
+      btn.style.boxShadow = 'none';
+      btn.style.background = id === 'mf-dir-quero' ? 'rgba(34,197,94,0.08)' : 'rgba(96,165,250,0.08)';
+      btn.style.borderColor = id === 'mf-dir-quero' ? 'rgba(34,197,94,0.3)' : 'rgba(96,165,250,0.3)';
+    }
+  });
+
+  // Carregar contador de trocas semanais
+  if (currentUser) loadWeeklyTradeCount();
+
+  // Desativar aba Trocar se utilizador não está disponível para trocas
+  const trocarTab  = document.getElementById('trades-main-tab-trocar');
+  const trocarPane = document.getElementById('trades-main-trocar');
+  const inactive   = currentProfile?.trades_available === false;
+  if (trocarTab) {
+    trocarTab.disabled = inactive;
+    trocarTab.style.opacity  = inactive ? '0.4' : '';
+    trocarTab.style.cursor   = inactive ? 'not-allowed' : '';
+    trocarTab.title = inactive ? 'Ativa "Disponível para Trocas" na tua conta para pesquisar.' : '';
+  }
+  if (inactive) {
+    // Mostrar aviso sem destruir o conteúdo original do painel
+    switchTradesMainTab('consultar');
+    let warn = document.getElementById('trades-inactive-warning');
+    if (!warn) {
+      warn = document.createElement('div');
+      warn.id = 'trades-inactive-warning';
+      if (trocarPane) trocarPane.prepend(warn);
+    }
+    warn.innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;background:var(--card);border-radius:10px;margin-bottom:12px">
+      🔕 Tens a opção <strong style="color:var(--text)">"Disponível para Trocas"</strong> desativada.<br>
+      Ativa-a nas <a href="#" onclick="switchView('account');return false;" style="color:var(--blue)">definições da conta</a> para poderes pesquisar trocas.
+    </div>`;
+    warn.style.display = 'block';
+    // Esconder os controlos reais
+    if (trocarPane) {
+      Array.from(trocarPane.children).forEach(child => {
+        if (child.id !== 'trades-inactive-warning') child.style.display = 'none';
+      });
+    }
+  } else {
+    // Remover aviso e restaurar controlos
+    const warn = document.getElementById('trades-inactive-warning');
+    if (warn) warn.remove();
+    if (trocarPane) {
+      Array.from(trocarPane.children).forEach(child => {
+        child.style.display = '';
+      });
+    }
+    switchTradesMainTab('trocar');
+  }
+}
+
+function switchTradesMainTab(tab) {
+  ['trocar','consultar'].forEach(t => {
+    const el = document.getElementById('trades-main-' + t);
+    const btn = document.getElementById('trades-main-tab-' + t);
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
+  if (tab === 'consultar') switchTradesTab('todas');
+}
+
+function switchTradesTab(tab) {
+  ['todas','adar','apedir'].forEach(t => {
+    const el = document.getElementById('trades-' + t);
+    const btn = document.getElementById('tab-' + t);
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
+  if (tab === 'adar')   renderADar();
+  if (tab === 'apedir') renderAPedir();
+  if (tab === 'todas')  renderTodas();
+}
+
+function _tradeRowHtml(globalN, playerName, position, rarity, flagEmoji, nationName, rightHtml) {
+  const posColor = rarity >= 7 ? '#d97706' : rarity >= 6 ? '#7c3aed' : '#2563eb';
+  return `
+    <div class="trade-row">
+      <div class="tr-avatar" style="font-size:22px;background:none;width:36px;height:36px;flex-shrink:0">${flagEmoji || '🏳️'}</div>
+      <div class="tr-info">
+        <div class="tr-user">#${globalN} ${playerName}</div>
+        <div class="tr-desc">
+          <span style="background:${posColor};color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:3px;margin-right:4px">${position}</span>
+          ${nationName}
+        </div>
+      </div>
+      ${rightHtml}
+    </div>`;
+}
+
+async function renderADar() {
+  const list = document.getElementById('trades-adar-list');
+  if (!list) return;
+  if (!currentUser || currentProfile?.status !== 'approved') {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0">Tens de ter conta aprovada.</div>';
+    return;
+  }
+  list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0">A carregar...</div>';
+  const { data, error } = await sbAuthed()
+    .from('user_collection')
+    .select('sticker_id, quantity, stickers(number, player_name, position, rarity, nations(name, flag_emoji, sticker_start))')
+    .eq('user_id', currentUser.id)
+    .gt('quantity', 0);
+  if (error || !data || data.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0">Nenhum cromo repetido por agora.</div>';
+    return;
+  }
+  list.innerHTML = data.map(r => {
+    const s = r.stickers; const n = s?.nations;
+    const globalN = s?.number ?? 1;
+    const extras = r.quantity;
+    return _tradeRowHtml(globalN, s?.player_name || '—', s?.position || '—', s?.rarity, n?.flag_emoji, n?.name || '',
+      `<span class="badge badge-new">+${extras} repetido${extras > 1 ? 's' : ''}</span>`);
+  }).join('');
+  if (typeof twemoji !== 'undefined') twemoji.parse(list, { folder: 'svg', ext: '.svg' });
+}
+
+async function renderAPedir() {
+  const list = document.getElementById('trades-apedir-list');
+  if (!list) return;
+  if (!currentUser || currentProfile?.status !== 'approved') {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0">Tens de ter conta aprovada.</div>';
+    return;
+  }
+  list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0">A carregar...</div>';
+  const [allStickersRes, myColRes] = await Promise.all([
+    sbAuthed().from('stickers').select('id, number, player_name, position, rarity, nations(name, flag_emoji, sticker_start)').order('number'),
+    sbAuthed().from('user_collection').select('sticker_id').eq('user_id', currentUser.id)
+  ]);
+  const myOwned = new Set((myColRes.data || []).map(r => r.sticker_id));
+  const missing = (allStickersRes.data || []).filter(s => !myOwned.has(s.id));
+  if (missing.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center">🎉 Tens todos os cromos!</div>';
+    return;
+  }
+  list.innerHTML = missing.map(s => {
+    const n = s.nations;
+    const globalN = s.number ?? 1;
+    return _tradeRowHtml(globalN, s.player_name || '—', s.position || '—', s.rarity, n?.flag_emoji, n?.name || '',
+      '<span style="font-size:10px;color:var(--muted);font-weight:600">Em falta</span>');
+  }).join('');
+  if (typeof twemoji !== 'undefined') twemoji.parse(list, { folder: 'svg', ext: '.svg' });
+}
+
+async function renderTodas() {
+  const list = document.getElementById('trades-todas-list');
+  if (!list) return;
+  if (!currentUser || currentProfile?.status !== 'approved') {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0">Tens de ter conta aprovada.</div>';
+    return;
+  }
+  list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0">A carregar...</div>';
+  const [darRes, myColRes2, allStickersRes2] = await Promise.all([
+    sbAuthed().from('user_collection')
+      .select('sticker_id, quantity, stickers(number, player_name, position, rarity, nations(name, flag_emoji, sticker_start))')
+      .eq('user_id', currentUser.id).gt('quantity', 0),
+    sbAuthed().from('user_collection').select('sticker_id').eq('user_id', currentUser.id),
+    sbAuthed().from('stickers').select('id, number, player_name, position, rarity, nations(name, flag_emoji, sticker_start)').order('number')
+  ]);
+  const myOwnedSet2 = new Set((myColRes2.data || []).map(r => r.sticker_id));
+  const missingStickers = (allStickersRes2.data || []).filter(s => !myOwnedSet2.has(s.id));
+  const darRows = (darRes.data || []).map(r => {
+    const s = r.stickers; const n = s?.nations;
+    const globalN = s?.number ?? 1;
+    const extras = r.quantity;
+    return _tradeRowHtml(globalN, s?.player_name || '—', s?.position || '—', s?.rarity, n?.flag_emoji, n?.name || '',
+      `<span class="badge badge-new">+${extras} repetido${extras > 1 ? 's' : ''}</span>`);
+  });
+  const pedirRows = missingStickers.map(s => {
+    const n = s.nations;
+    const globalN = s.number ?? 1;
+    return _tradeRowHtml(globalN, s.player_name || '—', s.position || '—', s.rarity, n?.flag_emoji, n?.name || '',
+      '<span style="font-size:10px;color:var(--muted);font-weight:600">Em falta</span>');
+  });
+  const all = [...darRows, ...pedirRows];
+  list.innerHTML = all.length > 0 ? all.join('') : '<div style="color:var(--muted);font-size:13px;padding:20px 0">Nenhum cromo para trocar por agora.</div>';
+  if (typeof twemoji !== 'undefined') twemoji.parse(list, { folder: 'svg', ext: '.svg' });
+}
+
+// ── TRADE MATCH ──────────────────────────────────────────────
+async function runTradeMatch() {
+  const el = document.getElementById('match-results');
+  if (!el) return;
+  if (!currentUser || currentProfile?.status !== 'approved') {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0">Tens de ter conta aprovada para ver matches.</div>';
+    return;
+  }
+  el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0">A procurar matches...</div>';
+
+  // Passo 1: a minha coleção (o que tenho e o que tenho repetido)
+  const [myColRes, myExtrasRes] = await Promise.all([
+    sbAuthed().from('user_collection').select('sticker_id').eq('user_id', currentUser.id),
+    sbAuthed().from('user_collection')
+      .select('sticker_id, quantity, stickers(id, number, player_name, position, rarity, nation_id, nations(name, flag_emoji, sticker_start))')
+      .eq('user_id', currentUser.id).gt('quantity', 0)
+  ]);
+
+  const myOwnedIds = new Set((myColRes.data || []).map(r => r.sticker_id));
+  // Excluir cartas de 6 e 7 estrelas das trocas
+  const myExtras   = (myExtrasRes.data || []).filter(r => (r.stickers?.rarity ?? 1) < 6);
+  const myExtraIds = myExtras.map(r => r.sticker_id);
+
+  // Passo 2: todos os stickers elegíveis para troca (rarity < 6, com dedup)
+  const allStickersRes = await sbAuthed().from('stickers').select('id, nation_id, number, rarity').order('number');
+  const _dedup = {};
+  (allStickersRes.data || []).filter(s => (s.rarity ?? 1) < 6).forEach(s => {
+    const key = `${s.nation_id}_${s.number}`;
+    if (!_dedup[key] || myOwnedIds.has(s.id)) _dedup[key] = s;
+  });
+  const allStickers = Object.values(_dedup);
+  const myMissingIds = allStickers.filter(s => !myOwnedIds.has(s.id)).map(s => s.id);
+
+  // Contar em falta por seleção (para badge "último em falta")
+  const missingByNation = {};
+  allStickers.filter(s => !myOwnedIds.has(s.id)).forEach(s => {
+    if (s.nation_id) missingByNation[s.nation_id] = (missingByNation[s.nation_id] || 0) + 1;
+  });
+
+  const queroMatches = []; // EU QUERO
+  const tenhoMatches = []; // EU TENHO
+
+  // Utilizadores sem trocas disponíveis (excluir dos resultados)
+  const { data: unavailableRows } = await sb.from('profiles')
+    .select('id').eq('trades_available', false);
+  const unavailableSet = new Set((unavailableRows || []).map(u => u.id));
+
+  // ── EU QUERO ─────────────────────────────────────────────────
+  // Cromos que outros têm como repetidos e que eu ainda não tenho
+  if (myMissingIds.length > 0) {
+    const { data: theyHave, error: e1 } = await sbAuthed().from('user_collection')
+      .select('sticker_id, quantity, user_id, stickers(id, number, player_name, position, rarity, nation_id, nations(name, flag_emoji, sticker_start)), profiles(username, favorite_team, association_name)')
+      .in('sticker_id', myMissingIds).gt('quantity', 0).neq('user_id', currentUser.id);
+    if (e1) {
+      el.innerHTML = `<div style="color:var(--red);font-size:13px;padding:12px 0">⚠️ Sem permissão para ler coleções de outros utilizadores.<br><small>Adiciona a política RLS "Ver coleção de aprovados" no Supabase.</small></div>`;
+      return;
+    }
+    (theyHave || []).filter(r => !unavailableSet.has(r.user_id)).forEach(r => {
+      queroMatches.push({ sticker: r.stickers, extras: r.quantity, profile: { ...r.profiles, user_id: r.user_id }, reverse: true });
+    });
+  }
+
+  // ── EU TENHO ─────────────────────────────────────────────────
+  // Cromos que eu tenho repetidos e que outros utilizadores ainda não têm
+  if (myExtraIds.length > 0) {
+    const { data: approved } = await sb.from('profiles')
+      .select('id, username, favorite_team, association_name')
+      .eq('status', 'approved').neq('id', currentUser.id).eq('trades_available', true);
+    const approvedIds = (approved || []).map(u => u.id);
+    const profileLookup = {};
+    (approved || []).forEach(u => { profileLookup[u.id] = u; });
+
+    if (approvedIds.length > 0) {
+      // Quais dos meus extras cada utilizador já possui
+      const { data: theyOwnRows } = await sbAuthed().from('user_collection')
+        .select('user_id, sticker_id')
+        .in('sticker_id', myExtraIds)
+        .in('user_id', approvedIds);
+
+      const theyOwn = {}; // uid → Set<sticker_id>
+      (theyOwnRows || []).forEach(r => {
+        if (!theyOwn[r.user_id]) theyOwn[r.user_id] = new Set();
+        theyOwn[r.user_id].add(r.sticker_id);
+      });
+
+      approvedIds.forEach(uid => {
+        const owned = theyOwn[uid] || new Set();
+        myExtras.forEach(extraRow => {
+          if (!owned.has(extraRow.sticker_id)) {
+            tenhoMatches.push({ sticker: extraRow.stickers, extras: extraRow.quantity, profile: { ...profileLookup[uid], user_id: uid }, reverse: false });
+          }
+        });
+      });
+    }
+  }
+
+  const allMatches = [...queroMatches, ...tenhoMatches];
+
+  if (allMatches.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0;text-align:center">Nenhum match encontrado por agora.</div>';
+    return;
+  }
+
+  const rows_raw = allMatches.map(m => {
+    const s = m.sticker; const n = s?.nations;
+    const globalN = s?.number ?? 1;
+    const rarityVal = s?.rarity ?? 1;
+    const posColor = rarityVal >= 7 ? '#d97706' : rarityVal >= 6 ? '#7c3aed' : '#2563eb';
+    const diamondColor = rarityVal >= 7 ? '#fbbf24' : rarityVal >= 6 ? '#a78bfa' : '#93c5fd';
+    const diamondHtml = Array.from({length: rarityVal}, () => `<span style="color:${diamondColor};font-size:10px">&#9670;</span>`).join('');
+    const p = m.profile || {};
+    const assocLine = [p.favorite_team ? '#' + p.favorite_team : '', p.association_name || ''].filter(Boolean).join(' – ');
+    const isLastMissing = m.reverse && s?.nation_id && missingByNation[s.nation_id] === 1;
+    const isAlmostComplete = s?.nation_id && (missingByNation[s.nation_id] ?? 0) <= 2 && (missingByNation[s.nation_id] ?? 0) > 0;
+    const dirLabel = m.reverse
+      ? `<span style="background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.3);font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px">EU QUERO</span>`
+      : `<span style="background:rgba(96,165,250,0.15);color:#60a5fa;border:1px solid rgba(96,165,250,0.3);font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px">EU TENHO</span>`;
+    const lastMissingBadge = isLastMissing
+      ? `<span style="background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.4);font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;white-space:nowrap">⭐ ÚLTIMO EM FALTA</span>`
+      : '';
+    const rowBorder = isLastMissing
+      ? 'border:1px solid rgba(234,179,8,0.7);box-shadow:0 0 0 1px rgba(234,179,8,0.3),0 0 14px rgba(234,179,8,0.15);'
+      : isAlmostComplete
+      ? 'border:1px solid rgba(234,179,8,0.6);box-shadow:0 0 0 1px rgba(234,179,8,0.2),0 0 10px rgba(234,179,8,0.1);'
+      : 'border:1px solid rgba(255,255,255,0.06);';
+    const stickerLabel = `#${globalN} ${s?.player_name || ''}`;
+    const safeUid = (p.user_id || '').replace(/'/g, '');
+    const safeUsername = (p.username || '?').replace(/'/g, '');
+    const safeStickerName = stickerLabel.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const isRev = m.reverse ? '1' : '0';
+    const notifBtn = p.user_id
+      ? `<button data-uid="${safeUid}" data-uname="${safeUsername}" data-sid="${s?.id || ''}" data-sname="${safeStickerName}" data-rev="${isRev}"
+           onclick="event.stopPropagation();sendTradeNotification(this.dataset.uid,this.dataset.uname,this.dataset.sid?parseInt(this.dataset.sid):null,this.dataset.sname,this.dataset.rev==='1',this)"
+           style="margin-top:6px;background:rgba(59,130,246,0.15);color:#60a5fa;border:1px solid rgba(59,130,246,0.3);border-radius:4px;padding:3px 6px;font-size:12px;font-weight:700;cursor:pointer;width:100%;max-width:120px;transition:background 0.15s;line-height:1.4;height:22px;display:flex;align-items:center;justify-content:center;gap:3px;overflow:hidden"
+           class="notif-btn-small"
+           onmouseover="this.style.background='rgba(59,130,246,0.3)'" onmouseout="this.style.background='rgba(59,130,246,0.15)'">
+           <span style="font-size:8px;line-height:1">🔔</span> Notificar
+         </button>`
+      : '';
+    const rowHtml = `<div class="trade-row" style="background:rgba(255,255,255,0.03);border-radius:10px;margin-bottom:6px;padding:10px 12px;align-items:flex-start;${rowBorder}">
+      <div style="flex:1;min-width:0">
+        <div style="margin-bottom:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${dirLabel}${lastMissingBadge}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="font-size:20px;flex-shrink:0">${n?.flag_emoji || '🏳️'}</div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#fff">#${globalN} ${s?.player_name || '—'} <span style="margin-left:3px">${diamondHtml}</span></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">
+              <span style="background:${posColor};color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:3px;margin-right:4px">${s?.position || '—'}</span>
+              ${n?.name || ''}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;min-width:120px;text-align:right">
+        <div style="font-size:12px;font-weight:700;color:#fff">@${p.username || '?'}</div>
+        <div style="font-size:10px;color:var(--muted)">${[p.favorite_team, p.association_name].filter(Boolean).join(' · ')}</div>
+        ${notifBtn}
+      </div>
+    </div>`;
+    return { html: rowHtml, username: (p.username || '').toLowerCase(), assoc: ((p.favorite_team || '') + ' ' + (p.association_name || '')).toLowerCase(), reverse: m.reverse, nationId: s?.nation_id || null };
+  });
+
+  // Guardar matches para filtros
+  window._lastMatchResults = allMatches;
+  window._lastMatchRows = rows_raw;
+
+  // Preencher dropdown de países com as nações presentes nos resultados
+  const seenNationIds = new Set();
+  const matchNations = [];
+  allMatches.forEach(m => {
+    const s = m.sticker; const n = s?.nations;
+    if (s?.nation_id && n && !seenNationIds.has(s.nation_id)) {
+      seenNationIds.add(s.nation_id);
+      matchNations.push({ id: s.nation_id, flag: n.flag_emoji, name: n.name });
+    }
+  });
+  matchNations.sort((a, b) => a.name.localeCompare(b.name));
+  const menu = document.getElementById('mf-nation-dd-menu');
+  if (menu) {
+    const extraOptions = matchNations.map(n =>
+      `<div onclick="mfNationDropdownSelect('${n.id}',this)" data-value="${n.id}"
+        style="display:flex;align-items:center;gap:8px;padding:5px 10px;cursor:pointer;font-size:12px;color:#f1f5f9"
+        onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseout="this.style.background='transparent'">
+        <span class="mf-dd-flag">${n.flag}</span><span>${n.name}</span>
+      </div>`
+    ).join('');
+    const allItem = `<div onclick="mfNationDropdownSelect('all',this)" data-value="all"
+      style="display:flex;align-items:center;gap:8px;padding:5px 10px;cursor:pointer;font-size:12px;color:#f1f5f9"
+      onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseout="this.style.background='transparent'">
+      <span>🌍</span><span>Todos os países</span>
+    </div>`;
+    menu.innerHTML = allItem + extraOptions;
+    // Reset label
+    const label = document.getElementById('mf-nation-dd-label');
+    if (label) label.innerHTML = '<span>🌍</span><span>Todos os países</span>';
+    window._mfNationFilter = 'all';
+    if (typeof twemoji !== 'undefined') twemoji.parse(menu, { folder: 'svg', ext: '.svg' });
+  }
+
+  renderMatchResults();
+  // Habilitar botões EU QUERO / EU TENHO após pesquisar
+  ['mf-dir-quero', 'mf-dir-tenho'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; }
+  });
+  if (typeof twemoji !== 'undefined') twemoji.parse(document.getElementById('match-results'), { folder: 'svg', ext: '.svg' });
+}
+
+let _matchDirFilter = 'quero';
+function setMatchDirFilter(val) {
+  _matchDirFilter = val;
+  const styles = {
+    quero: { id: 'mf-dir-quero', bg: 'rgba(34,197,94,0.25)',  border: 'rgba(34,197,94,0.6)',  color: '#4ade80' },
+    tenho: { id: 'mf-dir-tenho', bg: 'rgba(96,165,250,0.25)', border: 'rgba(96,165,250,0.6)', color: '#60a5fa' },
+  };
+  ['quero','tenho'].forEach(k => {
+    const btn = document.getElementById('mf-dir-' + k);
+    if (!btn) return;
+    if (k === val) { btn.style.background = styles[k].bg; btn.style.borderColor = styles[k].border; btn.style.boxShadow = '0 0 0 1px ' + styles[k].border; }
+    else { btn.style.background = k === 'quero' ? 'rgba(34,197,94,0.08)' : 'rgba(96,165,250,0.08)'; btn.style.borderColor = k === 'quero' ? 'rgba(34,197,94,0.3)' : 'rgba(96,165,250,0.3)'; btn.style.boxShadow = 'none'; }
+  });
+  renderMatchResults();
+}
+
+function renderMatchResults() {
+  const el = document.getElementById('match-results');
+  if (!el || !window._lastMatchResults) return;
+  const userQ   = (document.getElementById('match-filter-user')?.value  || '').trim().toLowerCase();
+  const assocQ  = (document.getElementById('match-filter-assoc')?.value || '').trim().toLowerCase();
+  const dirQ    = _matchDirFilter || 'all';
+  const nationQ = window._mfNationFilter || 'all';
+
+  const filtered = (window._lastMatchRows || []).filter(r => {
+    if (dirQ === 'quero' && !r.reverse)  return false;
+    if (dirQ === 'tenho' &&  r.reverse)  return false;
+    if (userQ  && !r.username.toLowerCase().includes(userQ))  return false;
+    if (assocQ && !r.assoc.toLowerCase().includes(assocQ))    return false;
+    if (nationQ !== 'all' && r.nationId !== parseInt(nationQ)) return false;
+    return true;
+  });
+
+  const total = window._lastMatchResults.length;
+  const shown = filtered.length;
+  const countLabel = shown === total
+    ? `${total} match${total !== 1 ? 'es' : ''} encontrado${total !== 1 ? 's' : ''}`
+    : `${shown} de ${total} match${total !== 1 ? 'es' : ''} (filtrado${shown !== 1 ? 's' : ''})`;
+  const header = `<div style="font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:1px;margin-bottom:10px;text-transform:uppercase">${countLabel}</div>`;
+
+  if (filtered.length === 0) {
+    el.innerHTML = header + '<div style="color:var(--muted);font-size:13px;padding:12px 0;text-align:center">Nenhum match corresponde aos filtros.</div>';
+  } else {
+    el.innerHTML = header + filtered.map(r => r.html).join('');
+  }
+  if (typeof twemoji !== 'undefined') twemoji.parse(el, { folder: 'svg', ext: '.svg' });
+}
+
+function applyMatchFilters() {
+  renderMatchResults();
+}
+
+function mfNationDropdownToggle() {
+  const menu = document.getElementById('mf-nation-dd-menu');
+  if (!menu) return;
+  menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+  if (menu.style.display === 'block') {
+    setTimeout(() => {
+      function closeMenu(e) {
+        const wrap = document.getElementById('mf-nation-dd-wrap');
+        if (wrap && !wrap.contains(e.target)) { menu.style.display = 'none'; document.removeEventListener('click', closeMenu); }
+      }
+      document.addEventListener('click', closeMenu);
+    }, 10);
+  }
+}
+
+function mfNationDropdownSelect(value, itemEl) {
+  const menu  = document.getElementById('mf-nation-dd-menu');
+  const label = document.getElementById('mf-nation-dd-label');
+  if (menu)  menu.style.display = 'none';
+  if (label) label.innerHTML = itemEl.innerHTML;
+  window._mfNationFilter = value;
+  renderMatchResults();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  NOTIFICAÇÕES
+// ══════════════════════════════════════════════════════════════
+
+let _notifSubscription = null;
+
+async function sendTradeNotification(recipientUserId, recipientUsername, stickerId, stickerName, isReverse, triggerBtn) {
+  if (!currentUser || !currentProfile) return;
+
+  // Prevenir cliques múltiplos — desativar botão durante a operação
+  if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.style.opacity = '0.5'; }
+
+  try {
+    const wantedId  = isReverse ? stickerId : null;
+    const offeredId = isReverse ? null : stickerId;
+
+    // Verificar se já existe notificação deste sender para este destinatário com o mesmo cromo
+    const dupQuery = sbAuthed().from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id',    recipientUserId)
+      .eq('sender_id',  currentUser.id)
+      .eq('type',       'trade_proposal');
+    if (offeredId != null) dupQuery.eq('sticker_id', offeredId);
+    else                   dupQuery.is('sticker_id', null);
+    if (wantedId  != null) dupQuery.eq('wanted_sticker_id', wantedId);
+    else                   dupQuery.is('wanted_sticker_id', null);
+
+    const { count: dupCount } = await dupQuery;
+    if (dupCount > 0) {
+      toast('⚠️ Já enviaste esta notificação de troca.');
+      return;
+    }
+
+    const assocTag  = currentProfile.favorite_team    ? `#${currentProfile.favorite_team}` : '';
+    const assocName = currentProfile.association_name || '';
+    const assoc = (assocTag || assocName)
+      ? ` (${[assocTag, assocName].filter(Boolean).join(' - ')})`
+      : '';
+    // isReverse=true (EU QUERO): sender quer o cromo do destinatário → wanted_sticker_id
+    // isReverse=false (EU TENHO): sender tem o cromo para dar → sticker_id
+    const action = isReverse
+      ? `quer trocar contigo — Quer o cromo ${stickerName} que tens na tua coleção!`
+      : `tem um cromo repetido que tu precisas — ${stickerName}. Confirma se queres trocar!`;
+    const msg = `@${currentProfile.username}${assoc} ${action}`;
+
+    const { error } = await sbAuthed().from('notifications').insert({
+      user_id:           recipientUserId,
+      sender_id:         currentUser.id,
+      type:              'trade_proposal',
+      sticker_id:        offeredId,
+      wanted_sticker_id: wantedId,
+      message:           msg
+    });
+
+    if (error) {
+      toast('❌ Não foi possível enviar a notificação.');
+      console.error(error);
+      if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.style.opacity = ''; }
+    } else {
+      toast(`✅ Notificação enviada a @${recipientUsername}!`);
+      // Manter botão desativado — notificação já enviada
+      if (triggerBtn) {
+        triggerBtn.textContent = '✓ Enviado';
+        triggerBtn.style.opacity = '0.5';
+        triggerBtn.style.cursor = 'default';
+      }
+    }
+  } catch (e) {
+    console.error(e);
+    toast('❌ Erro inesperado ao enviar notificação.');
+    if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.style.opacity = ''; }
+  }
+}
+
+function switchNotifTab(tab) {
+  ['received','sent'].forEach(t => {
+    const btn = document.getElementById('notif-tab-' + t);
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
+  const recv = document.getElementById('notifications-list');
+  const sent = document.getElementById('notifications-sent-list');
+  if (recv) recv.style.display = tab === 'received' ? 'block' : 'none';
+  if (sent) sent.style.display = tab === 'sent'     ? 'block' : 'none';
+  // Ajustar botões do header consoante a tab
+  const markAllBtn  = document.getElementById('btn-mark-all-read');
+  if (markAllBtn) markAllBtn.style.display = tab === 'received' ? '' : 'none';
+  if (tab === 'sent') {
+    // Limpar dot de alerta quando abre enviadas
+    const dot = document.getElementById('sent-tab-dot');
+    if (dot) dot.remove();
+    loadSentNotificationsView();
+  }
+}
+
+async function clearReadNotifications() {
+  // Mantida por compat. mas já não é chamada pelos botões de UI
+  await clearOldNotifications();
+}
+
+async function clearOldNotifications(btn) {
+  if (!currentUser) return;
+  const confirmed = confirm('Vão ser apagadas as notificações concluídas com mais de 7 dias! Deseja continuar?');
+  if (!confirmed) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'A limpar…'; }
+
+  const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+  // Apagar notificações recebidas já concluídas (trade_replied) com mais de 7 dias
+  const { error: e1 } = await sbAuthed().from('notifications')
+    .delete()
+    .eq('user_id', currentUser.id)
+    .eq('type', 'trade_replied')
+    .lt('created_at', cutoff);
+
+  // Apagar notificações enviadas concluídas (trade_replied) com mais de 7 dias
+  const { error: e2 } = await sbAuthed().from('notifications')
+    .delete()
+    .eq('sender_id', currentUser.id)
+    .eq('type', 'trade_replied')
+    .lt('created_at', cutoff);
+
+  if (btn) { btn.disabled = false; btn.textContent = '🗑 Limpar Notificações'; }
+
+  if (e1 || e2) {
+    toast('❌ Erro ao limpar notificações.');
+    console.error(e1, e2);
+  } else {
+    toast('✅ Notificações antigas removidas.');
+    // Limpar cache localStorage das concluídas antigas
+    const replies = JSON.parse(localStorage.getItem('notif_replied') || '{}');
+    const concluded = JSON.parse(localStorage.getItem('trade_concluded') || '{}');
+    localStorage.setItem('notif_replied', JSON.stringify(replies));
+    localStorage.setItem('trade_concluded', JSON.stringify(concluded));
+  }
+}
+
+async function loadSentNotificationsView() {
+  const el = document.getElementById('notifications-sent-list');
+  if (!el || !currentUser) return;
+  el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:40px 0;text-align:center">A carregar...</div>';
+
+  try {
+    const { data, error } = await sbAuthed().from('notifications')
+      .select('id, user_id, sender_id, type, sticker_id, wanted_sticker_id, message, is_read, created_at, stickers:sticker_id(number, player_name, rarity, nations(flag_emoji, name)), wanted_sticker:wanted_sticker_id(number, player_name, rarity, nations(flag_emoji, name))')
+      .eq('sender_id', currentUser.id)
+      .in('type', ['trade_proposal', 'trade_replied'])
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) {
+      console.error('[loadSentNotif] erro:', error.message, error.details);
+      el.innerHTML = `<div style="color:var(--red);font-size:13px;padding:40px 0;text-align:center">Erro ao carregar.<br><small style="color:var(--muted)">${error.message}</small></div>`;
+      return;
+    }
+    if (!data || data.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:40px 0;text-align:center">Nenhuma notificação enviada.</div>';
+      return;
+    }
+
+    // Buscar usernames dos destinatários separadamente (evita FK hint)
+    const recipientIds = [...new Set(data.map(n => n.user_id))];
+    const { data: profiles } = await sbAuthed().from('profiles').select('id, username').in('id', recipientIds);
+    const recipientMap = Object.fromEntries((profiles || []).map(p => [p.id, p.username]));
+
+    // Verificar quais trocas já foram concluídas
+    const concludedLocal = JSON.parse(localStorage.getItem('trade_concluded') || '{}');
+    const { data: ctData } = await sbAuthed().from('completed_trades')
+      .select('user_b_id, sticker_id')
+      .eq('user_a_id', currentUser.id)
+      .in('user_b_id', recipientIds);
+    const concludedDbSet = new Set((ctData || []).map(ct => `${ct.user_b_id}:${ct.sticker_id}`));
+
+    const localReplies = JSON.parse(localStorage.getItem('notif_replied') || '{}');
+
+    function stickerCard(s, label, borderColor) {
+      if (!s) return '';
+      const rarity = s.rarity ?? 1;
+      const dColor = rarity >= 7 ? '#fbbf24' : rarity >= 6 ? '#a78bfa' : '#93c5fd';
+      const diamonds = Array.from({length: rarity}, () => `<span style="color:${dColor};font-size:9px">&#9670;</span>`).join('');
+      const nat = s.nations;
+      return `<div style="display:flex;align-items:center;gap:8px;margin-top:6px;background:rgba(255,255,255,0.04);border:1px solid ${borderColor};border-radius:8px;padding:7px 10px">
+        <span style="font-size:10px">${nat?.flag_emoji || '🏳️'}</span>
+        <div>
+          <div style="font-size:9px;font-weight:800;color:${borderColor};letter-spacing:0.5px;text-transform:uppercase;margin-bottom:1px">${label}</div>
+          <div style="font-size:12px;font-weight:700;color:#fff">#${s.number} ${s.player_name} ${diamonds}</div>
+          <div style="font-size:10px;color:var(--muted)">${nat?.name || ''}</div>
+        </div>
+      </div>`;
+    }
+
+    el.innerHTML = data.map(n => {
+      const recipient    = recipientMap[n.user_id] || '?';
+      const timeAgo      = formatTimeAgo(n.created_at);
+      const localReply   = localReplies[n.id];
+      const isReplied    = n.type === 'trade_replied' || !!localReply;
+      const concludedKey = `${n.user_id}:${n.sticker_id}`;
+      const isConcluded  = concludedLocal[n.id] || concludedDbSet.has(concludedKey);
+
+      const offeredCard = stickerCard(n.stickers, 'Tens para dar', 'rgba(96,165,250,0.5)');
+      const wantedCard  = !isReplied && n.wanted_sticker ? stickerCard(n.wanted_sticker, 'Queres receber', 'rgba(168,85,247,0.5)') : '';
+
+      const receivedSticker = n.wanted_sticker || (localReply ? {
+        number: localReply.number, player_name: localReply.stickerName,
+        rarity: 1, nations: { flag_emoji: localReply.flag, name: localReply.nation }
+      } : null);
+      const receivedCard = isReplied ? stickerCard(receivedSticker, 'Vais receber', 'rgba(34,197,94,0.5)') : '';
+
+      let actionBtn;
+      if (isConcluded) {
+        actionBtn = `<span style="font-size:11px;font-weight:800;color:#4ade80">✓ Concluída</span>`;
+      } else if (isReplied) {
+        actionBtn = `<button onclick="event.stopPropagation();concludeTrade('${n.id}','${n.user_id}',${n.sticker_id ?? 'null'},this)"
+          style="background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.4);border-radius:6px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap"
+          onmouseover="this.style.background='rgba(34,197,94,0.3)'" onmouseout="this.style.background='rgba(34,197,94,0.15)'">✅ Concluir troca</button>`;
+      } else {
+        actionBtn = `<button onclick="event.stopPropagation();cancelSentNotification('${n.id}',this)"
+          style="background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer"
+          onmouseover="this.style.background='rgba(239,68,68,0.25)'" onmouseout="this.style.background='rgba(239,68,68,0.12)'">🗑 Anular</button>`;
+      }
+
+      const statusBadge = isConcluded
+        ? `<span style="font-size:10px;font-weight:800;background:#16a34a;color:#fff;border-radius:5px;padding:2px 8px">✓ CONCLUÍDA</span>`
+        : isReplied
+          ? `<span style="font-size:10px;font-weight:800;background:#d97706;color:#fff;border-radius:5px;padding:2px 8px">● RESPONDIDA</span>`
+          : `<span style="font-size:10px;font-weight:800;background:#4b5563;color:#e5e7eb;border-radius:5px;padding:2px 8px">⏳ AGUARDA</span>`;
+
+      return `<div id="sent-notif-${n.id}" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);border-radius:12px;padding:12px 14px;margin-bottom:8px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
+              <span style="font-size:12px;color:var(--muted)">Para @${recipient} · ${timeAgo}</span>
+              ${statusBadge}
+            </div>
+            ${offeredCard}${wantedCard}${receivedCard}
+          </div>
+          <div style="flex-shrink:0;padding-top:2px">${actionBtn}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    if (typeof twemoji !== 'undefined') twemoji.parse(el, { folder: 'svg', ext: '.svg' });
+
+  } catch (e) {
+    console.error('[loadSentNotif] excepção:', e);
+    el.innerHTML = `<div style="color:var(--red);font-size:13px;padding:40px 0;text-align:center">Erro inesperado.<br><small style="color:var(--muted)">${e.message}</small></div>`;
+  }
+}
+
+async function cancelSentNotification(notifId, btn) {
+  btn.disabled = true;
+  btn.textContent = '…';
+  const { error } = await sbAuthed().from('notifications')
+    .delete()
+    .eq('id', notifId)
+    .eq('sender_id', currentUser.id);
+  if (error) {
+    toast('❌ Erro ao anular a notificação.');
+    btn.disabled = false;
+    btn.textContent = '🗑 Anular';
+  } else {
+    toast('✅ Notificação anulada.');
+    const row = document.getElementById('sent-notif-' + notifId);
+    if (row) row.remove();
+    const el = document.getElementById('notifications-sent-list');
+    if (el && !el.querySelector('[id^="sent-notif-"]')) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:40px 0;text-align:center">Nenhuma notificação enviada.</div>';
+    }
+  }
+}
+
+async function concludeTrade(notifId, recipientId, stickerId, btn) {
+  if (!currentUser) return;
+  btn.disabled = true;
+  btn.textContent = 'A concluir…';
+
+  // Verificar limite semanal
+  const weekStart = getWeekStart();
+  const { count: weekCount, error: ctErr } = await sbAuthed().from('completed_trades')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_a_id', currentUser.id)
+    .gte('completed_at', weekStart);
+  const used   = weekCount ?? 0;
+  const manual = getEffectiveManualAvailable();
+  const avail  = WEEKLY_TRADE_LIMIT - used;
+  const effectiveAvail = Math.min(manual, avail);
+  console.log('[concludeTrade] weekStart:', weekStart, '| used:', used, '| manual:', manual, '| avail:', avail, '| effective:', effectiveAvail, '| ctErr:', ctErr?.message);
+  if (effectiveAvail <= 0) {
+    toast(`🔒 Limite semanal atingido (${used} usadas, ${manual} disponíveis pelo perfil). Reinicia ao Domingo.`);
+    btn.disabled = false;
+    btn.textContent = '✅ Concluir troca';
+    return;
+  }
+
+  const { error } = await sbAuthed().from('completed_trades').insert({
+    user_a_id:  currentUser.id,
+    user_b_id:  recipientId,
+    sticker_id: stickerId || null
+  });
+  if (error) {
+    console.error('[concludeTrade] insert error:', error.message, '| code:', error.code, '| details:', error.details, '| hint:', error.hint);
+    toast(`❌ Erro ao concluir troca: ${error.message}`);
+    btn.disabled = false;
+    btn.textContent = '✅ Concluir troca';
+    return;
+  }
+
+  toast('✅ Troca concluída! Contabilizada no total semanal.');
+  // Guardar em localStorage para cross-device rápido
+  const concluded = JSON.parse(localStorage.getItem('trade_concluded') || '{}');
+  concluded[notifId] = true;
+  localStorage.setItem('trade_concluded', JSON.stringify(concluded));
+  // Actualizar botão
+  const parent = btn.parentElement;
+  if (parent) parent.innerHTML = `<span style="font-size:11px;font-weight:800;color:#4ade80">✓ Concluída</span>`;
+  // Actualizar badge do status no card
+  const card = document.getElementById('sent-notif-' + notifId);
+  if (card) {
+    const badge = card.querySelector('span[style*="RESPONDIDA"]');
+    if (badge) { badge.textContent = '✓ CONCLUÍDA'; badge.style.background = '#16a34a'; badge.style.color = '#fff'; badge.style.borderColor = 'transparent'; }
+  }
+  // Actualizar contadores semanais
+  loadWeeklyTradeCount();
+}
+
+async function loadNotificationsView() {
+  const el = document.getElementById('notifications-list');
+  if (!el) return;
+  if (!currentUser) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:40px 0;text-align:center">Faz login para ver as tuas notificações.</div>';
+    return;
+  }
+  // Repor tab em Recebidas
+  switchNotifTab('received');
+  el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:40px 0;text-align:center">A carregar...</div>';
+
+  let data, error;
+
+  // Query completa com wanted_sticker_id
+  ({ data, error } = await sbAuthed().from('notifications')
+    .select('id, user_id, sender_id, type, sticker_id, wanted_sticker_id, message, is_read, created_at, stickers:sticker_id(number, player_name, rarity, nations(flag_emoji, name, sticker_start)), wanted_sticker:wanted_sticker_id(number, player_name, rarity, nations(flag_emoji, name, sticker_start)), sender:profiles!notifications_sender_id_fkey(id, username, association_name)')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: false })
+    .limit(50));
+
+  if (error) {
+    console.warn('Query completa falhou, a tentar fallback:', error.message);
+    // Fallback sem join em profiles (busca nomes separadamente se necessário)
+    ({ data, error } = await sbAuthed().from('notifications')
+      .select('id, user_id, sender_id, type, sticker_id, message, is_read, created_at, stickers:sticker_id(number, player_name, rarity, nations(flag_emoji, name, sticker_start))')
+      .eq('user_id', currentUser.id)
+      .order('created_at', { ascending: false })
+      .limit(50));
+  }
+
+  if (error || !data) {
+    console.error('Erro notificações:', error);
+    el.innerHTML = `<div style="color:var(--red);font-size:13px;padding:40px 0;text-align:center">Erro ao carregar notificações.<br><small style="color:var(--muted)">${error?.message || ''}</small></div>`;
+    return;
+  }
+
+  if (data.length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:40px 0;text-align:center">Nenhuma notificação por enquanto.</div>';
+    return;
+  }
+
+  const rows = data.map(n => {
+    const offered = n.stickers;       // cromo que o remetente tem para dar
+    const wanted  = n.wanted_sticker; // cromo que o remetente quer receber
+    const sender  = n.sender?.username || '?';
+    const senderId = n.sender?.id || null;
+    const timeAgo  = formatTimeAgo(n.created_at);
+    const unreadClass = n.is_read ? '' : 'unread';
+    const typeIcon = n.type === 'trade_proposal' ? '🔁' : n.type === 'trade_accepted' ? '✅' : n.type === 'trade_cancelled' ? '❌' : '🔔';
+
+    function stickerChip(s, label, color) {
+      if (!s) return '';
+      const nat = s.nations;
+      const rarity = s.rarity ?? 1;
+      const dColor = rarity >= 7 ? '#fbbf24' : rarity >= 6 ? '#a78bfa' : '#93c5fd';
+      const diamonds = Array.from({length: rarity}, () => `<span style="color:${dColor};font-size:9px">&#9670;</span>`).join('');
+      return `<div style="display:flex;align-items:center;gap:6px;margin-top:6px;background:rgba(255,255,255,0.04);border:1px solid ${color};border-radius:7px;padding:5px 9px">
+        <span style="font-size:10px">${nat?.flag_emoji || '🏳️'}</span>
+        <div>
+          <div style="font-size:9px;font-weight:800;color:${color};letter-spacing:0.5px;text-transform:uppercase">${label}</div>
+          <div style="font-size:12px;font-weight:700;color:#fff">#${s.number} ${s.player_name} ${diamonds}</div>
+          <div style="font-size:10px;color:var(--muted)">${nat?.name || ''}</div>
+        </div>
+      </div>`;
+    }
+
+    const tradeReplies = JSON.parse(localStorage.getItem('notif_replied') || '{}');
+    const localReply  = tradeReplies[n.id];
+    const isReplied   = n.type === 'trade_replied' || !!localReply;
+    const wantedChip  = !isReplied ? stickerChip(wanted,  'Quer de ti',         'rgba(34,197,94,0.5)') : '';
+    const repliedChip = isReplied ? (localReply
+      ? `<div style="display:flex;align-items:center;gap:6px;margin-top:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(34,197,94,0.5);border-radius:7px;padding:5px 9px"><span style="font-size:10px">${localReply.flag}</span><div><div style="font-size:9px;font-weight:800;color:rgba(34,197,94,0.9);letter-spacing:0.5px;text-transform:uppercase">Cromo que escolheste</div><div style="font-size:12px;font-weight:700;color:#fff">#${localReply.number} ${localReply.stickerName}</div>${localReply.nation ? `<div style="font-size:10px;color:var(--muted)">${localReply.nation}</div>` : ''}</div></div>`
+      : stickerChip(wanted, 'Cromo que escolheste', 'rgba(34,197,94,0.5)')) : '';
+    const offeredChip = stickerChip(offered, 'Tem para dar',  'rgba(96,165,250,0.5)');
+
+    const isFinalReply = n.type === 'generic' || isReplied || (n.message || '').includes('Contacta-o/a para finalizar');
+    const extrasBtn = senderId && !isFinalReply ? `<button onclick="event.stopPropagation();toggleNotifExtras('${n.id}','${senderId}','${sender.replace(/'/g,'')}')"
+      style="margin-top:8px;background:rgba(96,165,250,0.45);color:#fff;border:1px solid rgba(96,165,250,0.7);border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;width:100%"
+      onmouseover="this.style.background='rgba(96,165,250,0.65)'" onmouseout="this.style.background='rgba(96,165,250,0.45)'">
+      <span class="notif-extras-icon" style="vertical-align:middle;line-height:1">👥</span> Ver cromos repetidos de @${sender}
+    </button>` : '';
+
+    return `<div class="notif-item ${unreadClass}" onclick="event.target.closest('.notif-item') && markNotificationRead('${n.id}', this)">
+      <div class="notif-dot"></div>
+      <div class="notif-body">
+        <div class="notif-title"><span class="notif-title-icon" style="vertical-align:middle;line-height:1">${typeIcon}</span> Proposta de Troca · @${sender}</div>
+        <div class="notif-msg" style="margin-top:2px">${n.message || ''}</div>
+        ${offeredChip}${wantedChip}${repliedChip}
+        ${extrasBtn}
+        <div id="notif-extras-${n.id}" style="display:none;margin-top:8px"></div>
+        <div class="notif-time" style="margin-top:6px">@${sender} · ${timeAgo}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = rows;
+  if (typeof twemoji !== 'undefined') twemoji.parse(el, { folder: 'svg', ext: '.svg' });
+}
+
+async function toggleNotifExtras(notifId, senderId, senderUsername) {
+  const panel = document.getElementById('notif-extras-' + notifId);
+  if (!panel) return;
+  if (panel.style.display !== 'none') { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  panel.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 0">A carregar cromos repetidos de @' + senderUsername + '...</div>';
+
+  // Buscar em paralelo: extras do remetente + coleção do destinatário (eu)
+  const [extrasRes, myColRes] = await Promise.all([
+    sbAuthed().from('user_collection')
+      .select('sticker_id, quantity, stickers(id, number, player_name, position, rarity, nation_id, nations(id, name, flag_emoji, sticker_start))')
+      .eq('user_id', senderId).gt('quantity', 0).order('sticker_id'),
+    sbAuthed().from('user_collection').select('sticker_id').eq('user_id', currentUser.id)
+  ]);
+
+  const error = extrasRes.error;
+  // Apenas mostrar extras do remetente que o destinatário (eu) ainda não tem
+  const myOwnedSet = new Set((myColRes.data || []).map(r => r.sticker_id));
+  const data = (extrasRes.data || []).filter(r => !myOwnedSet.has(r.sticker_id));
+
+  if (error || data.length === 0) {
+    panel.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 0">@' + senderUsername + ' não tem cromos repetidos que ainda não tenhas.</div>';
+    return;
+  }
+
+  // Nações únicas dos extras filtrados
+  const nationsMap = {};
+  data.forEach(r => {
+    const n = r.stickers?.nations;
+    const nid = r.stickers?.nation_id;
+    if (nid && n) nationsMap[nid] = n;
+  });
+  const nations = Object.entries(nationsMap).map(([id, n]) => ({ id: parseInt(id), ...n }));
+
+  function renderList(nationFilter) {
+    const filtered = nationFilter === 'all' ? data : data.filter(r => r.stickers?.nation_id === nationFilter);
+    if (filtered.length === 0) return '<div style="color:var(--muted);font-size:12px;padding:8px 0">Nenhum repetido nesta seleção.</div>';
+    return filtered.map(r => {
+      const s = r.stickers;
+      if (!s) return '';
+      const rarity = s.rarity ?? 1;
+      const dColor = rarity >= 7 ? '#fbbf24' : rarity >= 6 ? '#a78bfa' : '#93c5fd';
+      const posColor = rarity >= 7 ? '#d97706' : rarity >= 6 ? '#7c3aed' : '#2563eb';
+      const diamonds = Array.from({length: rarity}, () => `<span style="color:${dColor};font-size:9px">&#9670;</span>`).join('');
+      const safeId   = s.id;
+      const safeName = (s.player_name || '').replace(/"/g,'&quot;');
+      const safeFlag = (s.nations?.flag_emoji || '🏳️').replace(/"/g,'&quot;');
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:7px 10px;margin-bottom:5px">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <span style="font-size:16px">${s.nations?.flag_emoji || '🏳️'}</span>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:#fff">#${s.number} ${s.player_name} ${diamonds}</div>
+            <div style="font-size:10px;color:var(--muted)"><span style="background:${posColor};color:#fff;font-size:8px;font-weight:800;padding:1px 4px;border-radius:3px;margin-right:3px">${s.position}</span>${s.nations?.name || ''} · ${r.quantity}× repetido${r.quantity > 1 ? 's' : ''}</div>
+          </div>
+        </div>
+        <button onclick="replyToTradeNotif('${senderId}','${senderUsername.replace(/'/g,'')}',${safeId},'${safeName}',this)"
+          data-flag="${safeFlag}" data-number="${s.number}" data-nation="${(s.nations?.name || '').replace(/"/g,'&quot;')}"
+          style="flex-shrink:0;background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.3);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap">
+          Quero este!
+        </button>
+      </div>`;
+    }).join('');
+  }
+
+  const nationItems = [
+    { value: 'all', flag: '🌍', name: 'Todos os países' },
+    ...nations.map(n => ({ value: String(n.id), flag: n.flag_emoji, name: n.name }))
+  ];
+
+  const dropdownOptions = nationItems.map(item =>
+    `<div onclick="nefDropdownSelect('${notifId}','${item.value}',this)"
+      data-value="${item.value}"
+      style="display:flex;align-items:center;gap:8px;padding:5px 10px;cursor:pointer;font-size:12px;color:#f1f5f9;transition:background 0.1s"
+      onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseout="this.style.background='transparent'">
+      <span class="nef-flag">${item.flag}</span><span>${item.name}</span>
+    </div>`
+  ).join('');
+
+  panel.innerHTML = `
+    <div style="font-size:11px;font-weight:800;color:var(--cyan);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">Repetidos de @${senderUsername}</div>
+    <div style="position:relative;margin-bottom:8px" id="nef-dd-wrap-${notifId}">
+      <div id="nef-dd-btn-${notifId}" onclick="nefDropdownToggle('${notifId}')"
+        style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:7px 10px;font-size:12px;color:#f1f5f9;cursor:pointer;user-select:none">
+        <span id="nef-dd-label-${notifId}" style="display:flex;align-items:center;gap:8px"><span class="nef-flag">🌍</span><span>Todos os países</span></span>
+        <span style="font-size:10px;color:var(--muted)">▼</span>
+      </div>
+      <div id="nef-dd-menu-${notifId}"
+        style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#1e293b;border:1px solid rgba(255,255,255,0.15);border-radius:8px;z-index:100;max-height:200px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.5)">
+        ${dropdownOptions}
+      </div>
+    </div>
+    <div id="nef-list-${notifId}">${renderList('all')}</div>
+  `;
+  // store data for filter reuse
+  panel._extrasData = data;
+  panel._renderList = renderList;
+  if (typeof twemoji !== 'undefined') twemoji.parse(panel, { folder: 'svg', ext: '.svg' });
+}
+
+function nefDropdownToggle(notifId) {
+  const menu = document.getElementById('nef-dd-menu-' + notifId);
+  if (!menu) return;
+  menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+  // close on outside click
+  if (menu.style.display === 'block') {
+    setTimeout(() => {
+      function closeMenu(e) {
+        const wrap = document.getElementById('nef-dd-wrap-' + notifId);
+        if (wrap && !wrap.contains(e.target)) { menu.style.display = 'none'; document.removeEventListener('click', closeMenu); }
+      }
+      document.addEventListener('click', closeMenu);
+    }, 10);
+  }
+}
+
+function nefDropdownSelect(notifId, value, itemEl) {
+  const menu = document.getElementById('nef-dd-menu-' + notifId);
+  const label = document.getElementById('nef-dd-label-' + notifId);
+  if (menu) menu.style.display = 'none';
+  if (label) label.innerHTML = itemEl.innerHTML;
+  notifExtrasFilter(notifId, value);
+}
+
+function notifExtrasFilter(notifId, nationFilter) {
+  const panel = document.getElementById('notif-extras-' + notifId);
+  if (!panel || !panel._renderList) return;
+  const list = document.getElementById('nef-list-' + notifId);
+  if (list) {
+    list.innerHTML = panel._renderList(nationFilter === 'all' ? 'all' : parseInt(nationFilter));
+    if (typeof twemoji !== 'undefined') twemoji.parse(list, { folder: 'svg', ext: '.svg' });
+  }
+}
+
+async function replyToTradeNotif(senderId, senderUsername, stickerId, stickerName, btnEl) {
+  if (!currentUser || !currentProfile) return;
+  btnEl.disabled = true;
+  btnEl.textContent = 'A guardar…';
+
+  // Identificar a notificação original a partir do painel de extras
+  const notifItem   = btnEl.closest('.notif-item');
+  const extrasPanel = notifItem?.querySelector('[id^="notif-extras-"]');
+  const notifId     = extrasPanel?.id?.replace('notif-extras-', '');
+
+  if (!notifId) {
+    toast('❌ Erro ao identificar a notificação.');
+    btnEl.disabled = false;
+    btnEl.textContent = 'Quero este!';
+    return;
+  }
+
+  // Atualizar a notificação original: guardar cromo escolhido e marcar como respondida
+  const { error } = await sbAuthed().from('notifications')
+    .update({ wanted_sticker_id: stickerId, type: 'trade_replied' })
+    .eq('id', notifId)
+    .eq('user_id', currentUser.id);
+
+  if (error) {
+    toast('❌ Erro ao guardar resposta.');
+    btnEl.disabled = false;
+    btnEl.textContent = 'Quero este!';
+    return;
+  }
+
+  toast(`✅ Resposta guardada! @${senderUsername} pode agora concluir a troca.`);
+  btnEl.textContent = '✅ Guardado!';
+  btnEl.style.background = 'rgba(34,197,94,0.3)';
+
+  // Actualizar UI: esconder botão de extras, mostrar chip do cromo escolhido
+  if (notifItem) {
+    const toggleBtn = notifItem.querySelector('button[onclick*="toggleNotifExtras"]');
+    if (toggleBtn) toggleBtn.style.display = 'none';
+    if (extrasPanel) {
+      const flag   = btnEl.dataset.flag   || '🏳️';
+      const number = btnEl.dataset.number || stickerId;
+      const nation = btnEl.dataset.nation || '';
+      extrasPanel.style.display = 'block';
+      extrasPanel.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;margin-top:2px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.35);border-radius:8px;padding:8px 11px">
+          <span style="font-size:18px">${flag}</span>
+          <div>
+            <div style="font-size:9px;font-weight:800;color:#4ade80;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:2px">Cromo que escolheste</div>
+            <div style="font-size:12px;font-weight:700;color:#fff">#${number} ${stickerName}</div>
+            ${nation ? `<div style="font-size:10px;color:var(--muted)">${nation}</div>` : ''}
+          </div>
+        </div>`;
+      if (typeof twemoji !== 'undefined') twemoji.parse(extrasPanel, { folder: 'svg', ext: '.svg' });
+    }
+  }
+
+  // Guardar em localStorage como cache rápido
+  const replies = JSON.parse(localStorage.getItem('notif_replied') || '{}');
+  replies[notifId] = { stickerId, stickerName, flag: btnEl.dataset.flag || '🏳️', number: btnEl.dataset.number || stickerId, nation: btnEl.dataset.nation || '' };
+  localStorage.setItem('notif_replied', JSON.stringify(replies));
+}
+
+async function markNotificationRead(notifId, rowEl) {
+  if (!currentUser) return;
+  await sbAuthed().from('notifications').update({ is_read: true }).eq('id', notifId).eq('user_id', currentUser.id);
+  if (rowEl) rowEl.classList.remove('unread');
+  await refreshNotifCount();
+}
+
+async function markAllNotificationsRead() {
+  if (!currentUser) return;
+  await sbAuthed().from('notifications').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
+  toast('✅ Todas as notificações marcadas como lidas.');
+  document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
+  await refreshNotifCount();
+}
+
+function updateMarkAllReadBtn(unreadCount) {
+  const btn = document.getElementById('btn-mark-all-read');
+  if (!btn) return;
+  const hasUnread = unreadCount > 0;
+  btn.disabled = !hasUnread;
+  btn.style.opacity = hasUnread ? '' : '0.4';
+  btn.style.cursor  = hasUnread ? 'pointer' : 'not-allowed';
+}
+
+async function refreshNotifCount() {
+  if (!currentUser) return;
+  const { count } = await sbAuthed().from('notifications')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', currentUser.id).eq('is_read', false);
+  updateMarkAllReadBtn(count || 0);
+
+  const n = count || 0;
+  const badge    = document.getElementById('notif-badge');
+  const navBadge = document.getElementById('notif-nav-badge');
+  const mnavBadge= document.getElementById('notif-mnav-badge');
+
+  [badge, navBadge, mnavBadge].forEach(el => {
+    if (!el) return;
+    el.textContent = n > 9 ? '9+' : String(n);
+    el.style.display = n > 0 ? 'flex' : 'none';
+  });
+
+  // Ajusta display do sino e nav item
+  const bell = document.getElementById('notif-bell');
+  if (bell) {
+    bell.style.display = 'flex';
+    if (n > 0) { bell.classList.add('has-notif'); bell.disabled = false; }
+    else        { bell.classList.remove('has-notif'); bell.disabled = false; }
+  }
+  const navNotif = document.getElementById('nav-notifications');
+  if (navNotif) navNotif.style.display = 'flex';
+  const mnavNotif = document.getElementById('mnav-notifications');
+  if (mnavNotif) mnavNotif.style.display = 'flex';
+}
+
+function subscribeNotifications() {
+  if (_notifSubscription || !currentUser) return;
+  _notifSubscription = sbAuthed()
+    .channel('notifications-' + currentUser.id)
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'notifications',
+      filter: `user_id=eq.${currentUser.id}`
+    }, payload => {
+      refreshNotifCount();
+      const msg = payload.new?.message || 'Nova notificação de troca!';
+      toast(`🔔 ${msg.length > 60 ? msg.slice(0, 57) + '…' : msg}`);
+      // Se a vista de notificações estiver aberta, recarregar
+      if (document.getElementById('view-notifications')?.style.display !== 'none') {
+        loadNotificationsView();
+      }
+    })
+    .on('postgres_changes', {
+      event: 'UPDATE',
+      schema: 'public',
+      table: 'notifications',
+      filter: `sender_id=eq.${currentUser.id}`
+    }, payload => {
+      const newType = payload.new?.type;
+      if (newType === 'trade_replied') {
+        // Tocar badge das notificações enviadas
+        const sentTab = document.getElementById('notif-tab-sent');
+        if (sentTab) {
+          sentTab.style.position = 'relative';
+          if (!document.getElementById('sent-tab-dot')) {
+            const dot = document.createElement('span');
+            dot.id = 'sent-tab-dot';
+            dot.style.cssText = 'position:absolute;top:4px;right:4px;width:7px;height:7px;background:#f59e0b;border-radius:50%;display:block';
+            sentTab.appendChild(dot);
+          }
+        }
+        toast('🔁 O utilizador respondeu à tua proposta! Consulta as <strong>Enviadas</strong>.', 5000);
+        // Se a vista de enviadas estiver aberta, recarregar
+        const sentList = document.getElementById('notifications-sent-list');
+        if (sentList?.style.display !== 'none') {
+          loadSentNotificationsView();
+        }
+      }
+    })
+    .subscribe();
+}
+
+// ── CHAT ──────────────────────────────────────────────────────
+let _chatSubscription  = null;
+let _activeChatUserId  = null;
+let _activeChatUsername = null;
+
+async function refreshChatCount() {
+  if (!currentUser) return;
+  const { count } = await sbAuthed().from('messages')
+    .select('id', { count: 'exact', head: true })
+    .eq('receiver_id', currentUser.id)
+    .eq('is_read', false);
+  const n = count || 0;
+  ['chat-nav-badge','chat-mnav-badge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = n > 9 ? '9+' : String(n);
+    el.style.display = n > 0 ? '' : 'none';
+  });
+}
+
+function subscribeChatMessages() {
+  if (_chatSubscription || !currentUser) return;
+  _chatSubscription = sbAuthed()
+    .channel('chat-' + currentUser.id)
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'messages',
+      filter: `receiver_id=eq.${currentUser.id}`
+    }, payload => {
+      refreshChatCount();
+      const msg = payload.new;
+      // Se a conversa com este sender está aberta, acrescenta a mensagem ao DOM
+      if (_activeChatUserId === msg.sender_id) {
+        appendChatMessage({ ...msg, isMine: false });
+        markChatMessagesRead(_activeChatUserId);
+        scrollChatToBottom();
+        // Actualiza preview na lista
+        updateConvPreview(msg.sender_id, msg.text);
+      } else {
+        // Toast discreto
+        toast(`💬 Nova mensagem de um utilizador`);
+        updateConvPreview(msg.sender_id, msg.text, true);
+      }
+    })
+    .subscribe();
+}
+
+async function loadChatView() {
+  if (!currentUser || !currentProfile) return;
+  _activeChatUserId   = null;
+  _activeChatUsername = null;
+  const winHeader   = document.getElementById('chat-window-header');
+  const msgArea     = document.getElementById('chat-messages');
+  const inputRow    = document.getElementById('chat-input-row');
+  if (winHeader) winHeader.style.display = 'none';
+  if (inputRow)  inputRow.style.display  = 'none';
+  if (msgArea)   msgArea.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;margin:auto">Seleciona uma conversa ou inicia uma nova.</div>';
+  await renderChatConversations();
+  markChatMessagesRead(null); // refresh badge
+}
+
+async function renderChatConversations() {
+  const el = document.getElementById('chat-conversations');
+  if (!el || !currentUser) return;
+  el.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 4px">A carregar…</div>';
+
+  // Buscar todas as mensagens (sent + received) para construir lista de conversas únicas
+  const { data, error } = await sbAuthed().from('messages')
+    .select('id, sender_id, receiver_id, text, is_read, created_at')
+    .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+    .order('created_at', { ascending: false })
+    .limit(200);
+
+  if (error) { el.innerHTML = '<div style="color:var(--red);font-size:12px;padding:8px 4px">Erro ao carregar.</div>'; return; }
+
+  // Agrupar por interlocutor
+  const convMap = {};
+  (data || []).forEach(m => {
+    const otherId = m.sender_id === currentUser.id ? m.receiver_id : m.sender_id;
+    if (!convMap[otherId]) convMap[otherId] = { lastMsg: m, unread: 0 };
+    if (m.receiver_id === currentUser.id && !m.is_read) convMap[otherId].unread++;
+  });
+
+  if (Object.keys(convMap).length === 0) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center">Sem conversas ainda.</div>';
+    return;
+  }
+
+  // Buscar perfis dos interlocutores
+  const userIds = Object.keys(convMap);
+  const { data: profiles } = await sbAuthed().from('profiles')
+    .select('id, username, association_name')
+    .in('id', userIds);
+
+  const profileMap = {};
+  (profiles || []).forEach(p => { profileMap[p.id] = p; });
+
+  el.innerHTML = '';
+  // Ordenar por última mensagem
+  Object.entries(convMap)
+    .sort((a, b) => new Date(b[1].lastMsg.created_at) - new Date(a[1].lastMsg.created_at))
+    .forEach(([uid, conv]) => {
+      const p = profileMap[uid] || { username: '?', id: uid };
+      const preview = conv.lastMsg.text.length > 30 ? conv.lastMsg.text.slice(0, 28) + '…' : conv.lastMsg.text;
+      const initials = p.username.slice(0, 2).toUpperCase();
+      const item = document.createElement('div');
+      item.className = 'chat-conv-item' + (conv.unread > 0 ? ' unread' : '');
+      item.id = 'conv-item-' + uid;
+      item.dataset.uid = uid;
+      item.dataset.username = p.username;
+      item.innerHTML = `
+        <div class="chat-conv-avatar">${initials}</div>
+        <div style="flex:1;min-width:0">
+          <div class="chat-conv-name">@${p.username}${conv.unread > 0 ? ` <span style="background:var(--blue);color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;font-weight:800">${conv.unread}</span>` : ''}</div>
+          <div class="chat-conv-preview" id="conv-preview-${uid}">${preview}</div>
+        </div>`;
+      item.onclick = () => openChatWith(uid, p.username);
+      el.appendChild(item);
+    });
+}
+
+function updateConvPreview(uid, text, markUnread = false) {
+  const preview = document.getElementById('conv-preview-' + uid);
+  if (preview) preview.textContent = text.length > 30 ? text.slice(0, 28) + '…' : text;
+  if (markUnread) {
+    const item = document.getElementById('conv-item-' + uid);
+    if (item && !item.classList.contains('unread')) item.classList.add('unread');
+  }
+}
+
+async function openChatWith(userId, username) {
+  _activeChatUserId   = userId;
+  _activeChatUsername = username;
+
+  // Highlight conversa activa
+  document.querySelectorAll('.chat-conv-item').forEach(el => el.classList.remove('active'));
+  const activeItem = document.getElementById('conv-item-' + userId);
+  if (activeItem) { activeItem.classList.remove('unread'); activeItem.classList.add('active'); }
+
+  const winHeader = document.getElementById('chat-window-header');
+  const inputRow  = document.getElementById('chat-input-row');
+  const msgArea   = document.getElementById('chat-messages');
+
+  // Esconder lista de conversas e mostrar janela (todos os ecrãs)
+  const convPanel = document.getElementById('chat-conversations-panel');
+  const winPanel  = document.getElementById('chat-window-panel');
+  if (convPanel) convPanel.style.display = 'none';
+  if (winPanel)  winPanel.style.display  = 'flex';
+
+  winHeader.innerHTML = `<div style="display:flex;align-items:center;gap:10px"><button onclick="chatBackToList()" style="background:none;border:none;color:var(--blue);font-size:20px;cursor:pointer;padding:0;line-height:1">←</button><span>💬 @${username}</span></div>`;
+  winHeader.style.display = 'block';
+  inputRow.style.display  = 'flex';
+  msgArea.innerHTML = '<div style="color:var(--muted);font-size:12px;text-align:center">A carregar…</div>';
+
+  // Buscar histórico
+  const { data, error } = await sbAuthed().from('messages')
+    .select('id, sender_id, receiver_id, text, is_read, created_at')
+    .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${currentUser.id})`)
+    .order('created_at', { ascending: true })
+    .limit(100);
+
+  if (error || !data) { msgArea.innerHTML = '<div style="color:var(--red);font-size:12px;text-align:center">Erro ao carregar mensagens.</div>'; return; }
+  if (data.length === 0) { msgArea.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;margin:auto">Ainda não há mensagens. Diz olá! 👋</div>'; }
+  else {
+    msgArea.innerHTML = '';
+    data.forEach(m => appendChatMessage({ ...m, isMine: m.sender_id === currentUser.id }));
+  }
+
+  scrollChatToBottom();
+  markChatMessagesRead(userId);
+  document.getElementById('chat-input')?.focus();
+}
+
+function appendChatMessage({ text, created_at, isMine }) {
+  const msgArea = document.getElementById('chat-messages');
+  if (!msgArea) return;
+  // Remover placeholder se existir
+  const placeholder = msgArea.querySelector('div[style*="margin:auto"]');
+  if (placeholder) placeholder.remove();
+
+  const time = formatTimeAgo(created_at);
+  const div  = document.createElement('div');
+  div.className = 'chat-msg ' + (isMine ? 'mine' : 'theirs');
+  div.innerHTML = `<div class="chat-bubble">${escapeHtml(text)}</div><div class="chat-msg-time">${time}</div>`;
+  msgArea.appendChild(div);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function scrollChatToBottom() {
+  const msgArea = document.getElementById('chat-messages');
+  if (msgArea) msgArea.scrollTop = msgArea.scrollHeight;
+}
+
+async function sendChatMessage() {
+  if (!currentUser || !_activeChatUserId) return;
+  const input = document.getElementById('chat-input');
+  const text  = (input?.value || '').trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+
+  const now = new Date().toISOString();
+  appendChatMessage({ text, created_at: now, isMine: true });
+  scrollChatToBottom();
+  updateConvPreview(_activeChatUserId, text);
+
+  const { error } = await sbAuthed().from('messages').insert({
+    sender_id:   currentUser.id,
+    receiver_id: _activeChatUserId,
+    text
+  });
+  if (error) {
+    toast('❌ Erro ao enviar mensagem.');
+    console.error(error);
+  }
+}
+
+function chatInputKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMessage(); }
+}
+
+async function markChatMessagesRead(senderId) {
+  if (!currentUser) return;
+  const q = sbAuthed().from('messages').update({ is_read: true }).eq('receiver_id', currentUser.id).eq('is_read', false);
+  if (senderId) q.eq('sender_id', senderId);
+  await q;
+  refreshChatCount();
+}
+
+function chatBackToList() {
+  const convPanel = document.getElementById('chat-conversations-panel');
+  const winPanel  = document.getElementById('chat-window-panel');
+  if (convPanel) convPanel.style.display = '';
+  if (winPanel)  winPanel.style.display  = 'none';
+  // Limpar highlight
+  document.querySelectorAll('.chat-conv-item').forEach(el => el.classList.remove('active'));
+  _activeChatUserId   = null;
+  _activeChatUsername = null;
+}
+
+async function openNewChatModal() {
+  if (!currentUser) return;
+  // Buscar utilizadores aprovados (exceto o próprio)
+  const { data } = await sbAuthed().from('profiles')
+    .select('id, username, association_name')
+    .eq('status', 'approved')
+    .neq('id', currentUser.id)
+    .order('username')
+    .limit(100);
+
+  if (!data || data.length === 0) { toast('Não há outros utilizadores disponíveis.'); return; }
+
+  const list = data.map(p =>
+    `<div onclick="startNewChat('${p.id}','${p.username.replace(/'/g,'')}',this)"
+      style="padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background 0.1s"
+      onmouseover="this.style.background='rgba(255,255,255,0.07)'" onmouseout="this.style.background='transparent'">
+      <div style="width:32px;height:32px;border-radius:50%;background:rgba(59,130,246,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">${p.username.slice(0,2).toUpperCase()}</div>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:#fff">@${p.username}</div>
+        ${p.association_name ? `<div style="font-size:10px;color:var(--muted)">${p.association_name}</div>` : ''}
+      </div>
+    </div>`
+  ).join('');
+
+  // Usar overlay do modal existente
+  const body  = document.getElementById('modal-body');
+  const title = document.getElementById('modal-title');
+  if (!body || !title) return;
+  title.textContent = '💬 Nova conversa';
+  body.innerHTML = `<div style="max-height:340px;overflow-y:auto">${list}</div>`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function startNewChat(userId, username) {
+  document.getElementById('overlay').classList.remove('open');
+  // Criar entrada na lista de conversas se não existir
+  const exists = document.getElementById('conv-item-' + userId);
+  if (!exists) {
+    const el = document.getElementById('chat-conversations');
+    const item = document.createElement('div');
+    item.className = 'chat-conv-item';
+    item.id = 'conv-item-' + userId;
+    item.dataset.uid = userId;
+    item.dataset.username = username;
+    item.innerHTML = `
+      <div class="chat-conv-avatar">${username.slice(0,2).toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div class="chat-conv-name">@${username}</div>
+        <div class="chat-conv-preview" id="conv-preview-${userId}"></div>
+      </div>`;
+    item.onclick = () => openChatWith(userId, username);
+    // Inserir após o botão Nova conversa
+    const btn = el.querySelector('.chat-new-btn');
+    if (btn) btn.after(item); else el.appendChild(item);
+  }
+  openChatWith(userId, username);
+}
+
+function formatTimeAgo(iso) {
+  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (diff < 60)   return 'agora mesmo';
+  if (diff < 3600) return `${Math.floor(diff / 60)} min atrás`;
+  if (diff < 86400)return `${Math.floor(diff / 3600)}h atrás`;
+  return `${Math.floor(diff / 86400)}d atrás`;
+}
+
+function renderAccountView() {
+  const el = document.getElementById('view-account');
+  if (!el) return;
+  const hdr = '<div class="section-header" style="margin-bottom:24px"><div class="section-title">A Minha Conta</div></div>';
+  if (!currentProfile) {
+    el.innerHTML = hdr + `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:700px">
+        <div class="auth-panel">
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="atab-reg" onclick="authTab('reg')">Novo Registo</button>
+            <button class="auth-tab" id="atab-log" onclick="authTab('log')">Entrar</button>
+          </div>
+          <div id="auth-reg">
+            <div class="form-field"><label>Utilizador</label><input type="text" id="m-username" placeholder="ex: craque_77" autocomplete="username"></div>
+            <div class="form-field"><label>Email</label><input type="email" id="m-email" placeholder="teu@email.com" autocomplete="email"></div>
+            <div class="form-field"><label>Password</label><input type="password" id="m-pw" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+            <div class="form-field"><label>Tag Associação</label><input type="text" id="m-association" placeholder="ex: #ABCDEF" maxlength="7" autocomplete="organization" oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase"></div>
+            <div class="form-field"><label>Nome da Associação</label><input type="text" id="m-association-name" placeholder="ex: Sporting CP" autocomplete="organization-title"></div>
+            <button id="btn-register" class="btn-full btn-blue" onclick="doRegister(this)">Criar Conta Grátis</button>
+          </div>
+          <div id="auth-log" style="display:none">
+            <div class="form-field"><label>Email</label><input type="email" id="m-email" placeholder="teu@email.com" autocomplete="email"></div>
+            <div class="form-field"><label>Password</label><input type="password" id="m-pw" placeholder="••••••••" autocomplete="current-password"></div>
+            <button id="btn-login" class="btn-full btn-blue" onclick="doLogin(this)">Entrar</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="stat-card sc1" style="border-radius:14px"><div class="stat-card-icon">🎯</div><div class="stat-card-num">Grátis</div><div class="stat-card-label">Sem custo para registar</div></div>
+          <div class="stat-card sc3" style="border-radius:14px"><div class="stat-card-icon">🔄</div><div class="stat-card-num">∞</div><div class="stat-card-label">Trocas ilimitadas</div></div>
+          <div class="stat-card sc2" style="border-radius:14px"><div class="stat-card-icon">⭐</div><div class="stat-card-num">640</div><div class="stat-card-label">Cromos para colecionar</div></div>
+        </div>
+      </div>`;
+    return;
+  }
+  if (currentProfile.status === 'pending') {
+    el.innerHTML = hdr + `
+      <div class="auth-panel" style="max-width:400px;text-align:center;padding:36px">
+        <div style="font-size:48px;margin-bottom:16px">⏳</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:8px">Conta Pendente</div>
+        <p style="color:var(--muted);font-size:14px;line-height:1.6">A tua conta está a aguardar aprovação pelo administrador.</p>
+        <button class="btn-full btn-outline" style="margin-top:20px" onclick="doLogout()">Sair</button>
+      </div>`;
+    return;
+  }
+  el.innerHTML = hdr + `
+    <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:500px">
+      <!-- 1ª linha: Info utilizador -->
+      <div class="auth-panel" style="display:flex;align-items:center;gap:16px;padding:20px">
+        <div style="font-size:40px;flex-shrink:0">🧑</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:18px;font-weight:800;margin-bottom:2px">${currentProfile.username}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:2px">${[currentProfile.favorite_team, currentProfile.association_name].filter(Boolean).join(' · ') || 'Sem associação'}</div>
+          <div style="font-size:11px;color:var(--green);font-weight:700;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);padding:2px 10px;border-radius:20px;display:inline-block;margin-top:4px">✓ Conta Aprovada</div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:12px;flex-shrink:0" onclick="doLogout()">Sair</button>
+      </div>
+      <!-- 2ª linha: Estatísticas -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="stat-card sc1" style="border-radius:14px"><div class="stat-card-icon">🃏</div><div class="stat-card-num" id="acc-col">—</div><div class="stat-card-label">Cromos na coleção</div></div>
+        <div class="stat-card sc2" style="border-radius:14px"><div class="stat-card-icon">🔄</div><div class="stat-card-num" id="acc-trades">—</div><div class="stat-card-label">Trocas propostas</div></div>
+      </div>
+      <!-- 3ª linha: Trocas manuais semanais -->
+      <div class="auth-panel" style="padding:20px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px">🔢 Trocas disponíveis esta semana</div>
+        <div id="acc-weekly-chip" style="display:inline-flex;align-items:center;gap:6px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;color:#4ade80;margin-bottom:10px">🔄 A calcular...</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px">Se fizeste trocas fora da app, indica quantas te restam. Se for inferior ao calculado pela app, prevalece este valor.</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="number" id="acc-manual-trades" min="0" max="7" step="1"
+            style="width:64px;text-align:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:8px 6px;font-size:20px;font-weight:800;color:var(--text);outline:none;font-family:inherit">
+          <span style="font-size:13px;color:var(--muted)">/ 7 trocas esta semana</span>
+          <button class="btn btn-primary" style="font-size:12px;padding:7px 16px;margin-left:auto;flex-shrink:0" onclick="saveWeeklyTradesManual(this)">Guardar</button>
+        </div>
+      </div>
+      <!-- 4ª linha: Disponibilidade para trocas -->
+      <div class="auth-panel" style="padding:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+          <div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px">🔄 Disponível para Trocas</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.5">Quando desativado, não apareces nas pesquisas de troca de outros utilizadores.</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="acc-trades-toggle" onchange="setTradesAvailable(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <!-- Limpar notificações -->
+      <div class="auth-panel" style="padding:20px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px">🗑 Limpar Notificações</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:12px">Remove notificações já concluídas (trocas terminadas) com mais de 7 dias.</div>
+        <button class="btn" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171;font-size:12px;padding:8px 18px;border-radius:8px;cursor:pointer;font-weight:700" onclick="clearOldNotifications(this)">🗑 Limpar Notificações</button>
+      </div>
+      <!-- Alterar password -->
+      <div class="auth-panel" style="padding:20px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px">🔑 Alterar Password</div>
+        <div class="form-field" style="margin-bottom:10px"><label>Nova Password</label><input type="password" id="acc-pw-new" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+        <div class="form-field" style="margin-bottom:14px"><label>Confirmar Password</label><input type="password" id="acc-pw-confirm" placeholder="Repete a password" autocomplete="new-password"></div>
+        <button class="btn-full btn-blue" onclick="changePassword(this)">Alterar Password</button>
+      </div>
+    </div>`;
+  sbAuthed().from('user_collection').select('sticker_id', { count: 'exact' }).eq('user_id', currentUser.id)
+    .then(({ count }) => {
+      const c = count ?? 0;
+      const e = document.getElementById('acc-col');
+      if (e) e.textContent = c;
+      // Actualizar barra de progresso lateral com valor fresco
+      const spNums = document.getElementById('sp-nums');
+      if (spNums && spNums.childNodes[0]) spNums.childNodes[0].textContent = c + ' ';
+      const spTotal = document.getElementById('sp-total');
+      const spFill  = document.getElementById('sp-fill');
+      if (spFill && spTotal) {
+        const total = parseInt((spTotal.textContent || '').replace('/ ', '')) || 0;
+        if (total > 0) spFill.style.width = Math.round(c / total * 100) + '%';
+      }
+    });
+  const toggle = document.getElementById('acc-trades-toggle');
+  if (toggle) toggle.checked = currentProfile.trades_available !== false;
+  const manualInput = document.getElementById('acc-manual-trades');
+  if (manualInput) manualInput.value = getEffectiveManualAvailable();
+  sbAuthed().from('trades').select('id', { count: 'exact' }).eq('proposer_id', currentUser.id)
+    .then(({ count }) => { const e = document.getElementById('acc-trades'); if (e) e.textContent = count ?? 0; });
+}
+
+// ── TROCAS MANUAIS SEMANAIS ───────────────────────────────────
+async function saveWeeklyTradesManual(btn) {
+  if (!currentUser) return;
+  const input = document.getElementById('acc-manual-trades');
+  if (!input) return;
+  let val = parseInt(input.value);
+  if (isNaN(val) || val < 0) val = 0;
+  if (val > WEEKLY_TRADE_LIMIT) val = WEEKLY_TRADE_LIMIT;
+  input.value = val;
+  btn.disabled = true;
+  btn.textContent = 'A guardar…';
+  const now = new Date().toISOString();
+  const { error } = await sbAuthed().from('profiles').update({
+    weekly_trades_manual:        val,
+    weekly_trades_manual_set_at: now
+  }).eq('id', currentUser.id);
+  if (error) {
+    toast('❌ Erro ao guardar.');
+  } else {
+    currentProfile.weekly_trades_manual        = val;
+    currentProfile.weekly_trades_manual_set_at = now;
+    toast('✅ Trocas manuais guardadas.');
+    // Actualizar contador se a vista de trocas estiver visível
+    if (document.getElementById('view-trades')?.style.display !== 'none') loadWeeklyTradeCount();
+  }
+  btn.disabled = false;
+  btn.textContent = 'Guardar';
+}
+
+// ── DISPONIBILIDADE PARA TROCAS ────────────────────────────────
+async function setTradesAvailable(val) {
+  if (!currentUser) return;
+  const { error } = await sbAuthed().from('profiles').update({ trades_available: val }).eq('id', currentUser.id);
+  if (error) {
+    toast('❌ Erro ao guardar preferência.');
+    const toggle = document.getElementById('acc-trades-toggle');
+    if (toggle) toggle.checked = !val;
+    return;
+  }
+  currentProfile.trades_available = val;
+  toast(val ? '✅ Apareces nas pesquisas de trocas.' : '🔕 Deixaste de aparecer nas pesquisas de trocas.');
+  // Atualizar estado da aba Trocar se a vista de trocas estiver visível
+  if (document.getElementById('view-trades')?.style.display !== 'none') loadTradesView();
+}
+
+// ── ALTERAR PASSWORD ─────────────────────────────────────────
+async function changePassword(btn) {
+  const newPw     = document.getElementById('acc-pw-new')?.value;
+  const confirmPw = document.getElementById('acc-pw-confirm')?.value;
+  if (!newPw || !confirmPw)       { toast('⚠️ Preenche os dois campos.'); return; }
+  if (newPw.length < 6)           { toast('⚠️ A password deve ter pelo menos 6 caracteres.'); return; }
+  if (newPw !== confirmPw)        { toast('⚠️ As passwords não coincidem.'); return; }
+  btn.textContent = 'A guardar...'; btn.disabled = true;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${_accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ password: newPw })
+    });
+    if (res.ok) {
+      toast('✅ Password alterada com sucesso!');
+      document.getElementById('acc-pw-new').value    = '';
+      document.getElementById('acc-pw-confirm').value = '';
+    } else {
+      const d = await res.json().catch(() => ({}));
+      toast('❌ Erro: ' + (d.msg || d.message || 'Não foi possível alterar a password.'));
+    }
+  } catch (e) {
+    toast('❌ Erro inesperado: ' + e.message);
+  } finally {
+    btn.textContent = 'Alterar Password'; btn.disabled = false;
+  }
+}
+
+// ── AUTH TABS ─────────────────────────────────────────────────
+function authTab(t) {
+  document.getElementById('auth-reg').style.display = t === 'reg' ? 'block' : 'none';
+  document.getElementById('auth-log').style.display = t === 'log' ? 'block' : 'none';
+  document.getElementById('atab-reg').classList.toggle('active', t === 'reg');
+  document.getElementById('atab-log').classList.toggle('active', t === 'log');
+}
+
+// ── MODAL ─────────────────────────────────────────────────────
+function openModal(type = 'log') {
+  document.getElementById('modal-title').textContent = type === 'reg' ? 'Criar Conta' : 'Entrar na Conta';
+  document.getElementById('modal-body').innerHTML = type === 'reg' ? `
+    <div class="form-field"><label>Utilizador</label><input type="text" id="m-username" placeholder="ex: craque_77" autocomplete="username"></div>
+    <div class="form-field"><label>Email</label><input type="email" id="m-email" placeholder="teu@email.com" autocomplete="email"></div>
+    <div class="form-field"><label>Password</label><input type="password" id="m-pw" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+    <div class="form-field"><label>Tag Associação</label><input type="text" id="m-association" placeholder="ex: #ABCDEF" maxlength="7" autocomplete="organization" oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase"></div>
+    <div class="form-field"><label>Nome da Associação</label><input type="text" id="m-association-name" placeholder="ex: Sporting CP" autocomplete="organization-title"></div>
+    <button id="btn-register" class="btn-full btn-blue" onclick="doRegister(this)">Criar Conta Grátis</button>
+    <p style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted)">Já tens conta? <a href="#" onclick="openModal('log')" style="color:var(--blue)">Entrar</a></p>
+  ` : `
+    <div class="form-field"><label>Email</label><input type="email" id="m-email" placeholder="teu@email.com" autocomplete="email"></div>
+    <div class="form-field"><label>Password</label><input type="password" id="m-pw" placeholder="••••••••" autocomplete="current-password"></div>
+    <button id="btn-login" class="btn-full btn-blue" onclick="doLogin(this)">Entrar</button>
+    <p style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted)">Não tens conta? <a href="#" onclick="openModal('reg')" style="color:var(--blue)">Registar grátis</a></p>
+  `;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+function closeOverlay(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+let _t;
+function toast(msg, duration = 3500) {
+  const el = document.getElementById('toastEl');
+  el.innerHTML = msg;
+  el.classList.add('show');
+  clearTimeout(_t);
+  _t = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────────────
+(function() {
+  const DEADLINE = new Date('2026-07-11T01:00:00Z');
+  function updateCountdown() {
+    const el = document.getElementById('trades-countdown');
+    if (!el) return;
+    const diff = DEADLINE - Date.now();
+    if (diff <= 0) { el.textContent = '⏱ Trocas encerradas'; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    el.textContent = `⏱ Termina em: ${d}d ${h}h ${m}m ${s}s`;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+})();
+
+// ── START ─────────────────────────────────────────────────────
+initApp();
+</script>
+</body>
+</html>
